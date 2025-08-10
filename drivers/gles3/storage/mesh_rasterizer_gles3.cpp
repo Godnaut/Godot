@@ -33,13 +33,14 @@
 #include "drivers/gles3/storage/material_storage.h"
 #include "drivers/gles3/storage/mesh_storage.h"
 #include "drivers/gles3/storage/texture_storage.h"
+#include "drivers/gles3/storage/utilities.h"
 
 namespace GLES3 {
 
 static GLenum _primitive_type_to_render_primitive(RS::PrimitiveType p_primitive) {
 	switch (p_primitive) {
 		case RS::PRIMITIVE_POINTS:
-			return GL_POINT;
+			return GL_POINTS;
 		case RS::PRIMITIVE_LINES:
 			return GL_LINES;
 		case RS::PRIMITIVE_LINE_STRIP:
@@ -49,7 +50,7 @@ static GLenum _primitive_type_to_render_primitive(RS::PrimitiveType p_primitive)
 		case RS::PRIMITIVE_TRIANGLE_STRIP:
 			return GL_TRIANGLE_STRIP;
 		default:
-			return RD::RENDER_PRIMITIVE_MAX;
+			return -1;
 	}
 }
 
@@ -73,12 +74,16 @@ void MeshRasterizerGLES3::texture_drawable_draw_mesh(RID p_texture_drawable, RID
 
 	void *surface = mesh_storage->mesh_get_surface(p_mesh, p_surface_index);
 	GLenum primitive_gl = _primitive_type_to_render_primitive(mesh_storage->mesh_surface_get_primitive(surface));
-	ERR_FAIL_COND(primitive_gl == RD::RENDER_PRIMITIVE_MAX);
+	ERR_FAIL_COND(primitive_gl == (GLenum)-1);
 
 	GLuint index_buffer = mesh_storage->mesh_surface_get_index_buffer(surface, 0);
 	GLuint vertex_array;
 	uint64_t input_mask = shader_data->vertex_input_mask;
 	mesh_storage->mesh_surface_get_vertex_arrays_and_format(surface, input_mask, vertex_array);
+
+	bool success = material_storage->shaders.mesh_rasterizer_shader.version_bind_shader(shader_data->version, MeshRasterizerShaderGLES3::MODE_DEFAULT);
+	ERR_FAIL_COND(!success);
+	material_data->bind_uniforms();
 
 	GLuint fbo;
 	glGenFramebuffers(1, &fbo);
@@ -88,7 +93,8 @@ void MeshRasterizerGLES3::texture_drawable_draw_mesh(RID p_texture_drawable, RID
 
 	glEnable(GL_BLEND);
 	switch (p_blend_mode) {
-		case RS::BLEND_MODE_CLEAR:
+		case RS::TextureDrawableBlendMode::BLEND_MODE_CLEAR:
+			glDisable(GL_BLEND);
 			glClearColor(p_clear_color.r, p_clear_color.g, p_clear_color.b, p_clear_color.a);
 			glClear(GL_COLOR_BUFFER_BIT);
 			break;
@@ -139,8 +145,6 @@ void MeshRasterizerGLES3::texture_drawable_draw_mesh(RID p_texture_drawable, RID
 			break;
 	}
 
-	material_data->bind_uniforms();
-
 	GLuint global_buffer = GLES3::MaterialStorage::get_singleton()->global_shader_parameters_get_uniform_buffer();
 	glBindBufferBase(GL_UNIFORM_BUFFER, MESH_RASTERIZER_GLOBALS_UNIFORM_LOCATION, global_buffer);
 	glBindBuffer(GL_UNIFORM_BUFFER, 0);
@@ -149,15 +153,20 @@ void MeshRasterizerGLES3::texture_drawable_draw_mesh(RID p_texture_drawable, RID
 	uint32_t vertex_count = mesh_storage->mesh_surface_get_vertices_drawn_count(surface);
 	if (index_buffer != 0) {
 		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, index_buffer);
-		glDrawElements(primitive_gl, vertex_count, GL_UNSIGNED_INT, nullptr);
+		glDrawElements(primitive_gl, vertex_count, mesh_storage->mesh_surface_get_index_type(surface), nullptr);
 	} else {
 		glDrawArrays(primitive_gl, 0, vertex_count);
 	}
+
+	glBindVertexArray(0);
 	glBindFramebuffer(GL_FRAMEBUFFER, TextureStorage::system_fbo);
 }
 
 MeshRasterizerGLES3::MeshRasterizerGLES3() {
-	MaterialStorage::get_singleton()->shaders.mesh_rasterizer_shader.initialize();
+	MaterialStorage *material_storage = MaterialStorage::get_singleton();
+	String global_defines;
+	global_defines += "#define MAX_GLOBAL_SHADER_UNIFORMS 256\n"; // TODO: this is arbitrary for now
+	material_storage->shaders.mesh_rasterizer_shader.initialize(global_defines);
 }
 
 } //namespace GLES3

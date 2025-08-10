@@ -2101,7 +2101,7 @@ void GLES3::TextureStorage::texture_drawable_initialize(RID p_rid, int p_width, 
 	Image::Format format;
 	switch (p_texture_format) {
 		case RD::DATA_FORMAT_R8_UNORM:
-			format = Image::FORMAT_R8;
+			format = Image::FORMAT_L8;
 			break;
 		case RD::DATA_FORMAT_R16_SFLOAT:
 			format = Image::FORMAT_RH;

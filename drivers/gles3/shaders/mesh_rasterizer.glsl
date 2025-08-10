@@ -3,6 +3,8 @@
 
 mode_default =
 
+#[specializations]
+
 #[vertex]
 
 #define M_PI 3.14159265359
@@ -14,7 +16,7 @@ mode_default =
 #endif
 
 
-layout(std140) uniform GlobalShaderUniformData { //ubo:1
+layout(std140) uniform GlobalShaderUniformData { //ubo:0
 	vec4 global_shader_uniforms[MAX_GLOBAL_SHADER_UNIFORMS];
 };
 
@@ -130,35 +132,36 @@ void _unpack_vertex_attributes(vec4 p_vertex_in,
 
 /* Varyings */
 
-layout(location = 0) out vec3 vertex_interp;
+out vec3 vertex_interp;
 
 #ifdef NORMAL_USED
-layout(location = 1) out vec3 normal_interp;
+out vec3 normal_interp;
 #endif
 
 #if defined(COLOR_USED)
-layout(location = 2) out vec4 color_interp;
+out vec4 color_interp;
 #endif
 
 #ifdef UV_USED
-layout(location = 3) out vec2 uv_interp;
+out vec2 uv_interp;
 #endif
 
 #if defined(UV2_USED)
-layout(location = 4) out vec2 uv2_interp;
+out vec2 uv2_interp;
 #endif
 
 #if defined(TANGENT_USED)
-layout(location = 5) out vec3 tangent_interp;
-layout(location = 6) out vec3 binormal_interp;
+out vec3 tangent_interp;
+out vec3 binormal_interp;
 #endif
 
 #ifdef MATERIAL_UNIFORMS_USED
 /* clang-format off */
-layout(std140) uniform MaterialUniforms { // ubo 2
+layout(std140) uniform MaterialUniforms { // ubo:1
+
 #MATERIAL_UNIFORMS
-}
-material;
+
+};
 /* clang-format on */
 #endif
 
@@ -199,7 +202,7 @@ void main() {
 	uv2_interp = uv2_attrib;
 #endif
 
-	vec4 position = vec4(vertex_interp, 1);
+	vec4 position = vec4(vertex_interp, 1.0);
 	position.y = -position.y;
 
 	{
@@ -220,41 +223,42 @@ void main() {
 
 #[fragment]
 
-layout(std140) uniform GlobalShaderUniformData { //ubo:1
+layout(std140) uniform GlobalShaderUniformData { //ubo:0
 	vec4 global_shader_uniforms[MAX_GLOBAL_SHADER_UNIFORMS];
 };
 
 /* Varyings */
 
-layout(location = 0) in vec3 vertex_interp;
+in vec3 vertex_interp;
 
 #ifdef NORMAL_USED
-layout(location = 1) in vec3 normal_interp;
+in vec3 normal_interp;
 #endif
 
 #if defined(COLOR_USED)
-layout(location = 2) in vec4 color_interp;
+in vec4 color_interp;
 #endif
 
 #ifdef UV_USED
-layout(location = 3) in vec2 uv_interp;
+in vec2 uv_interp;
 #endif
 
 #if defined(UV2_USED)
-layout(location = 4) in vec2 uv2_interp;
+in vec2 uv2_interp;
 #endif
 
 #if defined(TANGENT_USED)
-layout(location = 5) in vec3 tangent_interp;
-layout(location = 6) in vec3 binormal_interp;
+in vec3 tangent_interp;
+in vec3 binormal_interp;
 #endif
 
 #ifdef MATERIAL_UNIFORMS_USED
 /* clang-format off */
-layout(std140) uniform MaterialUniforms { // ubo:2
+layout(std140) uniform MaterialUniforms { // ubo:1
+
 #MATERIAL_UNIFORMS
-}
-material;
+
+};
 /* clang-format on */
 #endif
 

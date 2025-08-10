@@ -1536,7 +1536,7 @@ MaterialStorage::MaterialStorage() {
 	}
 
 	{
-		//shader compiler
+		// Setup Mesh Rasterizer compiler
 		ShaderCompiler::DefaultIdentifierActions actions;
 
 		actions.renames["VERTEX"] = "vertex_interp";
@@ -1551,7 +1551,7 @@ MaterialStorage::MaterialStorage() {
 		actions.renames["OUTPUT_COLOR"] = "output_color";
 
 		actions.renames["POINT_SIZE"] = "gl_PointSize";
-		actions.renames["VERTEX_ID"] = "gl_VertexIndex";
+		actions.renames["VERTEX_ID"] = "gl_VertexID";
 		actions.renames["FRAGCOORD"] = "gl_FragCoord";
 		actions.renames["POINT_COORD"] = "gl_PointCoord";
 		actions.renames["FRONT_FACING"] = "gl_FrontFacing";
@@ -3408,6 +3408,13 @@ void MeshRasterizerShaderData::set_code(const String &p_code) {
 	actions.usage_flag_pointers["BONE_INDICES"] = &uses_bones;
 	actions.usage_flag_pointers["BONE_WEIGHTS"] = &uses_weights;
 
+	actions.uniforms = &uniforms;
+
+	MaterialStorage *material_storage = MaterialStorage::get_singleton();
+
+	Error err = material_storage->shaders.compiler_mesh_rasterizer.compile(RS::SHADER_MESH_RASTERIZER, code, &actions, path, gen_code);
+	ERR_FAIL_COND_MSG(err != OK, "Shader compilation failed.");
+
 	vertex_input_mask = RS::ARRAY_FORMAT_VERTEX; // We can always read vertices.
 	vertex_input_mask |= uses_normal << RS::ARRAY_NORMAL;
 	vertex_input_mask |= uses_tangent << RS::ARRAY_TANGENT;
@@ -3420,13 +3427,6 @@ void MeshRasterizerShaderData::set_code(const String &p_code) {
 	vertex_input_mask |= uses_custom3 << RS::ARRAY_CUSTOM3;
 	vertex_input_mask |= uses_bones << RS::ARRAY_BONES;
 	vertex_input_mask |= uses_weights << RS::ARRAY_WEIGHTS;
-
-	actions.uniforms = &uniforms;
-
-	MaterialStorage *material_storage = MaterialStorage::get_singleton();
-
-	Error err = material_storage->shaders.compiler_mesh_rasterizer.compile(RS::SHADER_MESH_RASTERIZER, code, &actions, path, gen_code);
-	ERR_FAIL_COND_MSG(err != OK, "Shader compilation failed.");
 
 	if (version.is_null()) {
 		version = material_storage->shaders.mesh_rasterizer_shader.version_create();

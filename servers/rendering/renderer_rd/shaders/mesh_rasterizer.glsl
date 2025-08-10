@@ -197,7 +197,7 @@ void main() {
 	uv2_interp = uv2_attrib;
 #endif
 
-	vec4 position = vec4(vertex_interp, 1);
+	vec4 position = vec4(vertex_interp, 1.0);
 	position.y = -position.y;
 
 	{
