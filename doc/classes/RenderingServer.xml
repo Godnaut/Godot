@@ -4584,7 +4584,8 @@
 		</constant>
 		<constant name="SHADER_MESH_RASTERIZER" value="5" enum="ShaderMode">
 		</constant>
-		<constant name="SHADER_MAX" value="5" enum="ShaderMode" deprecated="This is replaced by [constant SHADER_MESH_RASTERIZER].">
+		<constant name="SHADER_MAX" value="6" enum="ShaderMode">
+			Represents the size of the [enum ShaderMode] enum.
 		</constant>
 		<constant name="MATERIAL_RENDER_PRIORITY_MIN" value="-128">
 			The minimum renderpriority of all materials.

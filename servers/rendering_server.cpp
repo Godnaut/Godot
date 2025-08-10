@@ -2330,7 +2330,7 @@ void RenderingServer::_bind_methods() {
 	BIND_ENUM_CONSTANT(SHADER_SKY);
 	BIND_ENUM_CONSTANT(SHADER_FOG);
 	BIND_ENUM_CONSTANT(SHADER_MESH_RASTERIZER);
-	ClassDB ::bind_integer_constant(get_class_static(), StringName("ShaderMode"), "SHADER_MAX", 5);
+	BIND_ENUM_CONSTANT(SHADER_MAX);
 
 	/* MATERIAL */
 
