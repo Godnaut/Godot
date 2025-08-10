@@ -29,6 +29,7 @@
 /**************************************************************************/
 
 #include "editor_inspector.h"
+#include "editor/gui/editor_toaster.h"
 #include "editor_inspector.compat.inc"
 
 #include "core/os/keyboard.h"
@@ -5160,7 +5161,22 @@ void EditorInspector::_property_checked(const String &p_path, bool p_checked) {
 				to_create = control->get_used_theme_item(p_path);
 				Ref<Resource> resource = to_create;
 				if (resource.is_valid()) {
-					to_create = resource->duplicate();
+					String path = resource->get_path();
+					if (path.is_empty()) {
+						// Resource embedded in the engine.
+						to_create = resource->duplicate();
+						EditorToaster::get_singleton()->popup_str(
+								TTR("Try to make a copy of the resource embedded in the engine, please consider where the copy should be saved."),
+								EditorToaster::SEVERITY_WARNING);
+					} else if (FileAccess::exists(path + ".import")) {
+						// Imported resource, use it as is.
+						EditorToaster::get_singleton()->popup_str(
+								TTR("Cannot edit the imported resource, use it as is."),
+								EditorToaster::SEVERITY_WARNING);
+					} else {
+						// Text-based external (sub) resource.
+						to_create = resource->duplicate();
+					}
 				}
 				skip = true;
 			}
