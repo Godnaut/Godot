@@ -29,6 +29,12 @@
 			<description>
 			</description>
 		</method>
+		<method name="generate_mipmaps">
+			<return type="void" />
+			<param index="0" name="layer" type="int" />
+			<description>
+			</description>
+		</method>
 		<method name="setup">
 			<return type="void" />
 			<param index="0" name="size" type="Vector2i" />

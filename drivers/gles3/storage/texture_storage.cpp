@@ -2142,7 +2142,7 @@ static Image::Format texture_drawable_get_format(RS::TextureDrawableFormat p_tex
 	return format;
 }
 
-void GLES3::TextureStorage::texture_drawable_2d_initialize(RID p_rid, int p_width, int p_height, RS::TextureDrawableFormat p_texture_format, bool p_use_mipmaps) {
+void GLES3::TextureStorage::texture_drawable_2d_initialize(RID p_texture_drawable, int p_width, int p_height, RS::TextureDrawableFormat p_texture_format, bool p_use_mipmaps) {
 	Image::Format format = texture_drawable_get_format(p_texture_format);
 	Ref<Image> image = Image::create_empty(p_width, p_height, p_use_mipmaps, format);
 	Texture texture;
@@ -2158,9 +2158,9 @@ void GLES3::TextureStorage::texture_drawable_2d_initialize(RID p_rid, int p_widt
 	texture.total_data_size = image->get_image_data_size(texture.width, texture.height, texture.format, texture.mipmaps);
 	texture.active = true;
 	glGenTextures(1, &texture.tex_id);
-	GLES3::Utilities::get_singleton()->texture_allocated_data(texture.tex_id, texture.total_data_size, "Texture Drawable 2D");
-	texture_owner.initialize_rid(p_rid, texture);
-	texture_set_data(p_rid, image);
+	GLES3::Utilities::get_singleton()->texture_allocated_data(texture.tex_id, texture.total_data_size, "Drawable Texture 2D");
+	texture_owner.initialize_rid(p_texture_drawable, texture);
+	texture_set_data(p_texture_drawable, image);
 }
 
 void GLES3::TextureStorage::texture_drawable_2d_layered_initialize(RID p_texture_drawable, int p_width, int p_height, int p_layers, RS::TextureLayeredType p_layered_type, RS::TextureDrawableFormat p_texture_format, bool p_use_mipmaps) {
@@ -2168,11 +2168,11 @@ void GLES3::TextureStorage::texture_drawable_2d_layered_initialize(RID p_texture
 	ERR_FAIL_COND(p_layered_type == RS::TEXTURE_LAYERED_CUBEMAP && p_layers != 6);
 	ERR_FAIL_COND_MSG(p_layered_type == RS::TEXTURE_LAYERED_CUBEMAP_ARRAY, "Cubemap Arrays are not supported in the Compatibility renderer.");
 
-	LocalVector<Ref<Image>> images;
-	images.resize(p_layers);
 	Image::Format format = texture_drawable_get_format(p_texture_format);
+	Vector<Ref<Image>> images;
+	images.resize(p_layers);
 	for (int i = 0; i < p_layers; i++) {
-		images[i] = Image::create_empty(p_width, p_height, p_use_mipmaps, format);
+		images.write[i] = Image::create_empty(p_width, p_height, p_use_mipmaps, format);
 	}
 	const Ref<Image> &image = images[0];
 
@@ -2191,7 +2191,7 @@ void GLES3::TextureStorage::texture_drawable_2d_layered_initialize(RID p_texture
 	texture.total_data_size = image->get_image_data_size(texture.width, texture.height, texture.format, texture.mipmaps) * texture.layers;
 	texture.active = true;
 	glGenTextures(1, &texture.tex_id);
-	GLES3::Utilities::get_singleton()->texture_allocated_data(texture.tex_id, texture.total_data_size, "Texture Drawable Layered");
+	GLES3::Utilities::get_singleton()->texture_allocated_data(texture.tex_id, texture.total_data_size, "Drawable Texture Layered");
 	texture_owner.initialize_rid(p_texture_drawable, texture);
 	for (int i = 0; i < p_layers; i++) {
 		_texture_set_data(p_texture_drawable, images[i], i, i == 0);
@@ -2201,9 +2201,10 @@ void GLES3::TextureStorage::texture_drawable_2d_layered_initialize(RID p_texture
 void GLES3::TextureStorage::texture_drawable_generate_mipmaps(RID p_texture_drawable, int p_layer) {
 	Texture *texture = texture_owner.get_or_null(p_texture_drawable);
 	ERR_FAIL_NULL(texture);
-	if (texture->target != GL_TEXTURE_2D) {
-		// `gaussian_blur()` only supports 2D textures.
-		glGenerateMipmap(texture->tex_id);
+	if (texture->target == GL_TEXTURE_2D_ARRAY) {
+		// `CopyEffects::gaussian_blur()` currently only supports 2D textures.
+		glBindTexture(GL_TEXTURE_2D_ARRAY, texture->tex_id);
+		glGenerateMipmap(GL_TEXTURE_2D_ARRAY);
 		return;
 	}
 	Rect2i region;

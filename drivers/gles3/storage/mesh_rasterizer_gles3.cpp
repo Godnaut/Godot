@@ -76,7 +76,7 @@ void MeshRasterizerGLES3::texture_drawable_draw_mesh(RID p_texture_drawable, RID
 	ERR_FAIL_COND(primitive_gl == (GLenum)-1);
 
 	Texture::Type texture_type = texture_storage->texture_get_type(p_texture_drawable);
-	ERR_FAIL_COND_MSG(texture_type == Texture::TYPE_3D, "Texture Drawable 3D is not supported yet.");
+	ERR_FAIL_COND_MSG(texture_type == Texture::TYPE_3D, "Texture Drawable 3D is not supported.");
 
 	GLuint index_buffer = mesh_storage->mesh_surface_get_index_buffer(surface, 0);
 	GLuint vertex_array;
@@ -162,6 +162,7 @@ void MeshRasterizerGLES3::texture_drawable_draw_mesh(RID p_texture_drawable, RID
 
 	glBindVertexArray(0);
 	glBindFramebuffer(GL_FRAMEBUFFER, TextureStorage::system_fbo);
+	glDeleteFramebuffers(1, &fbo);
 }
 
 MeshRasterizerGLES3::MeshRasterizerGLES3() {

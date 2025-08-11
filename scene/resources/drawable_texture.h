@@ -39,7 +39,7 @@ class DrawableTexture2D : public Texture2D {
 	GDCLASS(DrawableTexture2D, Texture2D);
 
 	Size2i size;
-	RID texture;
+	mutable RID texture;
 
 protected:
 	static void _bind_methods();
@@ -55,8 +55,8 @@ public:
 	void setup(Size2i p_size, RS::TextureDrawableFormat p_texture_format, bool p_use_mipmaps = false);
 	void draw_mesh(const Ref<Material> &p_material, const Ref<Mesh> &p_mesh, uint32_t p_surface_index, RS::TextureDrawableBlendMode p_blend_mode, const Color &p_clear_color);
 	void blit_rect(Rect2i p_rect, const Ref<Texture2D> &p_source_texture, const Color &p_modulate, RS::TextureDrawableBlendMode p_blend_mode, const Color &p_clear_color);
+	void generate_mipmaps();
 
-	DrawableTexture2D();
 	~DrawableTexture2D();
 };
 
@@ -64,7 +64,7 @@ class DrawableTextureLayered : public TextureLayered {
 	GDCLASS(DrawableTextureLayered, TextureLayered)
 
 	LayeredType layer_type = LAYERED_TYPE_2D_ARRAY;
-	RID texture;
+	mutable RID texture;
 	Image::Format image_format = Image::Format::FORMAT_MAX;
 	Size2i size;
 	uint32_t layers = 0;
@@ -87,6 +87,7 @@ public:
 	void setup(Size2i p_size, int p_layers, LayeredType layer_type, RS::TextureDrawableFormat p_texture_format, bool p_use_mipmaps = false);
 	void draw_mesh(const Ref<Material> &p_material, const Ref<Mesh> &p_mesh, uint32_t p_surface_index, RS::TextureDrawableBlendMode p_blend_mode, const Color &p_clear_color, int p_layer);
 	void blit_rect(Rect2i p_rect, const Ref<Texture2D> &p_source_texture, const Color &p_modulate, RS::TextureDrawableBlendMode p_blend_mode, const Color &p_clear_color, int p_layer);
+	void generate_mipmaps(int p_layer);
 
 	DrawableTextureLayered(LayeredType p_layer_type);
 	~DrawableTextureLayered();

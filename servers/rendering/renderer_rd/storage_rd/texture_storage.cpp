@@ -3282,7 +3282,9 @@ void TextureStorage::texture_drawable_2d_initialize(RID p_texture_drawable, int 
 	TextureFromRDFormat imfmt;
 	_texture_format_from_rd((RD::DataFormat)p_texture_format, imfmt);
 	ERR_FAIL_COND(imfmt.image_format == Image::FORMAT_MAX);
-	uint32_t mipmaps = p_use_mipmaps ? (Image::get_image_required_mipmaps(p_width, p_height, imfmt.image_format) + 1) : 1;
+
+	uint32_t mipmaps = 1 + (p_use_mipmaps ? (Image::get_image_required_mipmaps(p_width, p_height, imfmt.image_format)) : 0);
+
 	RD::TextureFormat rd_format;
 	rd_format.width = p_width;
 	rd_format.height = p_height;
@@ -3343,7 +3345,9 @@ void TextureStorage::texture_drawable_2d_layered_initialize(RID p_texture_drawab
 	TextureFromRDFormat imfmt;
 	_texture_format_from_rd((RD::DataFormat)p_texture_format, imfmt);
 	ERR_FAIL_COND(imfmt.image_format == Image::FORMAT_MAX);
-	uint32_t mipmaps = Image::get_image_required_mipmaps(p_width, p_height, imfmt.image_format);
+
+	uint32_t mipmaps = 1 + (p_use_mipmaps ? (Image::get_image_required_mipmaps(p_width, p_height, imfmt.image_format)) : 0);
+
 	RD::TextureFormat rd_format;
 	rd_format.width = p_width;
 	rd_format.height = p_height;

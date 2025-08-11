@@ -45,6 +45,9 @@ bool DrawableTexture2D::has_alpha() const {
 }
 
 RID DrawableTexture2D::get_rid() const {
+	if (texture.is_null()) {
+		texture = RS::get_singleton()->texture_2d_placeholder_create();
+	}
 	return texture;
 }
 
@@ -59,8 +62,12 @@ void DrawableTexture2D::setup(Size2i p_size, RS::TextureDrawableFormat p_texture
 	ERR_FAIL_COND(p_size.width <= 0 || p_size.width > 16384);
 	ERR_FAIL_COND(p_size.height <= 0 || p_size.height > 16384);
 	size = p_size;
-	RID drawable_texture = RS::get_singleton()->texture_drawable_2d_create(size.width, size.height, p_texture_format, p_use_mipmaps);
-	RS::get_singleton()->texture_replace(texture, drawable_texture);
+	RID tex_new = RS::get_singleton()->texture_drawable_2d_create(size.width, size.height, p_texture_format, p_use_mipmaps);
+	if (texture.is_null()) {
+		texture = tex_new;
+	} else {
+		RS::get_singleton()->texture_replace(texture, tex_new);
+	}
 	emit_changed();
 }
 
@@ -75,8 +82,8 @@ void DrawableTexture2D::blit_rect(Rect2i p_rect, const Ref<Texture2D> &p_source_
 	RS::get_singleton()->texture_drawable_blit_rect(texture, p_rect, p_source_texture->get_rid(), p_modulate, p_blend_mode, p_clear_color);
 }
 
-DrawableTexture2D::DrawableTexture2D() {
-	texture = RS::get_singleton()->texture_2d_placeholder_create();
+void DrawableTexture2D::generate_mipmaps() {
+	RS::get_singleton()->texture_drawable_generate_mipmaps(texture);
 }
 
 DrawableTexture2D::~DrawableTexture2D() {
@@ -87,6 +94,7 @@ void DrawableTexture2D::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("setup", "size", "texture_format", "use_mipmaps"), &DrawableTexture2D::setup, DEFVAL(false));
 	ClassDB::bind_method(D_METHOD("draw_mesh", "material", "mesh", "surface_index", "blend_mode", "clear_color"), &DrawableTexture2D::draw_mesh);
 	ClassDB::bind_method(D_METHOD("blit_rect", "rect", "source_texture", "modulate", "blend_mode", "clear_color"), &DrawableTexture2D::blit_rect);
+	ClassDB::bind_method(D_METHOD("generate_mipmaps"), &DrawableTexture2D::generate_mipmaps);
 }
 
 Image::Format DrawableTextureLayered::get_format() const {
@@ -114,6 +122,9 @@ bool DrawableTextureLayered::has_mipmaps() const {
 }
 
 RID DrawableTextureLayered::get_rid() const {
+	if (texture.is_null()) {
+		texture = RS::get_singleton()->texture_2d_layered_placeholder_create((RS::TextureLayeredType)layer_type);
+	}
 	return texture;
 }
 
@@ -149,10 +160,14 @@ void DrawableTextureLayered::setup(Size2i p_size, int p_layers, LayeredType p_la
 	layer_type = p_layer_type;
 
 	RID tex_new = RS::get_singleton()->texture_drawable_2d_layered_create(p_size.width, p_size.height, p_layers, rs_layer_type, p_texture_format, p_use_mipmaps);
-	RS::get_singleton()->texture_replace(texture, tex_new);
+	if (texture.is_null()) {
+		texture = tex_new;
+	} else {
+		RS::get_singleton()->texture_replace(texture, tex_new);
+	}
 
 	image_format = RS::get_singleton()->texture_get_format(texture);
-	mipmaps = p_use_mipmaps ? Image::get_image_required_mipmaps(size.width, p_size.height, image_format) : 1;
+	mipmaps = 1 + (p_use_mipmaps ? Image::get_image_required_mipmaps(size.width, p_size.height, image_format) : 0);
 	emit_changed();
 }
 
@@ -167,8 +182,12 @@ void DrawableTextureLayered::blit_rect(Rect2i p_rect, const Ref<Texture2D> &p_so
 	RS::get_singleton()->texture_drawable_blit_rect(texture, p_rect, p_source_texture->get_rid(), p_modulate, p_blend_mode, p_clear_color, p_layer);
 }
 
+void DrawableTextureLayered::generate_mipmaps(int p_layer) {
+	RS::get_singleton()->texture_drawable_generate_mipmaps(texture, p_layer);
+}
+
 DrawableTextureLayered::DrawableTextureLayered(LayeredType p_layer_type) {
-	texture = RS::get_singleton()->texture_2d_layered_placeholder_create((RS::TextureLayeredType)p_layer_type);
+	layer_type = p_layer_type;
 }
 
 DrawableTextureLayered::~DrawableTextureLayered() {
@@ -179,4 +198,5 @@ void DrawableTextureLayered::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("setup", "size", "layers", "layer_type", "texture_format", "use_mipmaps"), &DrawableTextureLayered::setup, DEFVAL(false));
 	ClassDB::bind_method(D_METHOD("draw_mesh", "material", "mesh", "surface_index", "blend_mode", "clear_color", "layer"), &DrawableTextureLayered::draw_mesh);
 	ClassDB::bind_method(D_METHOD("blit_rect", "rect", "source_texture", "modulate", "blend_mode", "clear_color", "layer"), &DrawableTextureLayered::blit_rect);
+	ClassDB::bind_method(D_METHOD("generate_mipmaps", "layer"), &DrawableTextureLayered::generate_mipmaps);
 }
