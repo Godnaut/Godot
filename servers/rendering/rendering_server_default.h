@@ -246,8 +246,8 @@ public:
 
 	/* TEXTURE DRAWABLE API */
 
-	FUNCRIDTEX4(texture_drawable_2d, int, int, RD::DataFormat, bool);
-	FUNCRIDTEX6(texture_drawable_2d_layered, int, int, int, RS::TextureLayeredType, RD::DataFormat, bool);
+	FUNCRIDTEX4(texture_drawable_2d, int, int, RS::TextureDrawableFormat, bool);
+	FUNCRIDTEX6(texture_drawable_2d_layered, int, int, int, RS::TextureLayeredType, RS::TextureDrawableFormat, bool);
 	FUNC2(texture_drawable_generate_mipmaps, RID, int);
 
 #undef ServerName

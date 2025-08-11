@@ -2103,37 +2103,37 @@ AABB TextureStorage::decal_get_aabb(RID p_decal) const {
 
 /* TEXTURE DRAWABLE API */
 
-static Image::Format texture_drawable_get_format(RD::DataFormat p_texture_format) {
+static Image::Format texture_drawable_get_format(RS::TextureDrawableFormat p_texture_format) {
 	Image::Format format;
 	switch (p_texture_format) {
-		case RD::DATA_FORMAT_R8_UNORM:
+		case RS::TEXTURE_DRAWABLE_FORMAT_R8:
 			format = Image::FORMAT_L8;
 			break;
-		case RD::DATA_FORMAT_R16_SFLOAT:
+		case RS::TEXTURE_DRAWABLE_FORMAT_RH:
 			format = Image::FORMAT_RH;
 			break;
-		case RD::DATA_FORMAT_R32_SFLOAT:
+		case RS::TEXTURE_DRAWABLE_FORMAT_RF:
 			format = Image::FORMAT_RF;
 			break;
-		case RD::DATA_FORMAT_R8G8_UNORM:
+		case RS::TEXTURE_DRAWABLE_FORMAT_RG8:
 			format = Image::FORMAT_RG8;
 			break;
-		case RD::DATA_FORMAT_R16G16_SFLOAT:
+		case RS::TEXTURE_DRAWABLE_FORMAT_RGH:
 			format = Image::FORMAT_RGH;
 			break;
-		case RD::DATA_FORMAT_R32G32_SFLOAT:
+		case RS::TEXTURE_DRAWABLE_FORMAT_RGF:
 			format = Image::FORMAT_RGF;
 			break;
-		case RD::DATA_FORMAT_R8G8B8A8_UNORM:
+		case RS::TEXTURE_DRAWABLE_FORMAT_RGBA8_SRGB:
 			format = Image::FORMAT_RGBA8;
 			break;
-		case RD::DATA_FORMAT_R8G8B8A8_SRGB:
+		case RS::TEXTURE_DRAWABLE_FORMAT_RGBA8:
 			format = Image::FORMAT_RGBA8;
 			break;
-		case RD::DATA_FORMAT_R16G16B16A16_SFLOAT:
+		case RS::TEXTURE_DRAWABLE_FORMAT_RGBAH:
 			format = Image::FORMAT_RGBAH;
 			break;
-		case RD::DATA_FORMAT_R32G32B32A32_SFLOAT:
+		case RS::TEXTURE_DRAWABLE_FORMAT_RGBAF:
 			format = Image::FORMAT_RGBAF;
 			break;
 		default:
@@ -2142,7 +2142,7 @@ static Image::Format texture_drawable_get_format(RD::DataFormat p_texture_format
 	return format;
 }
 
-void GLES3::TextureStorage::texture_drawable_2d_initialize(RID p_rid, int p_width, int p_height, RD::DataFormat p_texture_format, bool p_use_mipmaps) {
+void GLES3::TextureStorage::texture_drawable_2d_initialize(RID p_rid, int p_width, int p_height, RS::TextureDrawableFormat p_texture_format, bool p_use_mipmaps) {
 	Image::Format format = texture_drawable_get_format(p_texture_format);
 	Ref<Image> image = Image::create_empty(p_width, p_height, p_use_mipmaps, format);
 	Texture texture;
@@ -2163,7 +2163,7 @@ void GLES3::TextureStorage::texture_drawable_2d_initialize(RID p_rid, int p_widt
 	texture_set_data(p_rid, image);
 }
 
-void GLES3::TextureStorage::texture_drawable_2d_layered_initialize(RID p_texture_drawable, int p_width, int p_height, int p_layers, RS::TextureLayeredType p_layered_type, RD::DataFormat p_texture_format, bool p_use_mipmaps) {
+void GLES3::TextureStorage::texture_drawable_2d_layered_initialize(RID p_texture_drawable, int p_width, int p_height, int p_layers, RS::TextureLayeredType p_layered_type, RS::TextureDrawableFormat p_texture_format, bool p_use_mipmaps) {
 	ERR_FAIL_COND(p_layers <= 0);
 	ERR_FAIL_COND(p_layered_type == RS::TEXTURE_LAYERED_CUBEMAP && p_layers != 6);
 	ERR_FAIL_COND_MSG(p_layered_type == RS::TEXTURE_LAYERED_CUBEMAP_ARRAY, "Cubemap Arrays are not supported in the Compatibility renderer.");

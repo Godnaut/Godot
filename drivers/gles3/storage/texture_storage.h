@@ -623,8 +623,8 @@ public:
 
 	/* TEXTURE DRAWABLE API */
 
-	virtual void texture_drawable_2d_initialize(RID p_rid, int p_width, int p_height, RD::DataFormat p_texture_format, bool p_use_mipmaps = false) override;
-	virtual void texture_drawable_2d_layered_initialize(RID p_texture_drawable, int p_width, int p_height, int p_layers, RS::TextureLayeredType p_layered_type, RD::DataFormat p_texture_format, bool p_use_mipmaps = false) override;
+	virtual void texture_drawable_2d_initialize(RID p_rid, int p_width, int p_height, RS::TextureDrawableFormat p_texture_format, bool p_use_mipmaps = false) override;
+	virtual void texture_drawable_2d_layered_initialize(RID p_texture_drawable, int p_width, int p_height, int p_layers, RS::TextureLayeredType p_layered_type, RS::TextureDrawableFormat p_texture_format, bool p_use_mipmaps = false) override;
 	virtual void texture_drawable_generate_mipmaps(RID p_texture_drawable, int p_layer = 0) override;
 
 	/* RENDER TARGET API */

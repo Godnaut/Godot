@@ -52,7 +52,7 @@ public:
 
 	Ref<Image> get_image() const override;
 
-	void setup(Size2i p_size, RD::DataFormat p_texture_format, bool p_use_mipmaps = false);
+	void setup(Size2i p_size, RS::TextureDrawableFormat p_texture_format, bool p_use_mipmaps = false);
 	void draw_mesh(const Ref<Material> &p_material, const Ref<Mesh> &p_mesh, uint32_t p_surface_index, RS::TextureDrawableBlendMode p_blend_mode, const Color &p_clear_color);
 	void blit_rect(Rect2i p_rect, const Ref<Texture2D> &p_source_texture, const Color &p_modulate, RS::TextureDrawableBlendMode p_blend_mode, const Color &p_clear_color);
 
@@ -84,7 +84,7 @@ public:
 
 	virtual Ref<Image> get_layer_data(int p_layer) const override;
 
-	void setup(Size2i p_size, int p_layers, LayeredType layer_type, RD::DataFormat p_texture_format, bool p_use_mipmaps = false);
+	void setup(Size2i p_size, int p_layers, LayeredType layer_type, RS::TextureDrawableFormat p_texture_format, bool p_use_mipmaps = false);
 	void draw_mesh(const Ref<Material> &p_material, const Ref<Mesh> &p_mesh, uint32_t p_surface_index, RS::TextureDrawableBlendMode p_blend_mode, const Color &p_clear_color, int p_layer);
 	void blit_rect(Rect2i p_rect, const Ref<Texture2D> &p_source_texture, const Color &p_modulate, RS::TextureDrawableBlendMode p_blend_mode, const Color &p_clear_color, int p_layer);
 

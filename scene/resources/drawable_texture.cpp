@@ -55,7 +55,7 @@ Ref<Image> DrawableTexture2D::get_image() const {
 	return RenderingServer::get_singleton()->texture_2d_get(texture);
 }
 
-void DrawableTexture2D::setup(Size2i p_size, RD::DataFormat p_texture_format, bool p_use_mipmaps) {
+void DrawableTexture2D::setup(Size2i p_size, RS::TextureDrawableFormat p_texture_format, bool p_use_mipmaps) {
 	ERR_FAIL_COND(p_size.width <= 0 || p_size.width > 16384);
 	ERR_FAIL_COND(p_size.height <= 0 || p_size.height > 16384);
 	size = p_size;
@@ -122,7 +122,7 @@ Ref<Image> DrawableTextureLayered::get_layer_data(int p_layer) const {
 	return RS::get_singleton()->texture_2d_layer_get(texture, p_layer);
 }
 
-void DrawableTextureLayered::setup(Size2i p_size, int p_layers, LayeredType p_layer_type, RD::DataFormat p_texture_format, bool p_use_mipmaps) {
+void DrawableTextureLayered::setup(Size2i p_size, int p_layers, LayeredType p_layer_type, RS::TextureDrawableFormat p_texture_format, bool p_use_mipmaps) {
 	ERR_FAIL_COND(p_size.width <= 0 || p_size.width > 16384);
 	ERR_FAIL_COND(p_size.height <= 0 || p_size.height > 16384);
 

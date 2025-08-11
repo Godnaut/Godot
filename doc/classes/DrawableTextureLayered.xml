@@ -34,7 +34,7 @@
 			<param index="0" name="size" type="Vector2i" />
 			<param index="1" name="layers" type="int" />
 			<param index="2" name="layer_type" type="int" enum="TextureLayered.LayeredType" />
-			<param index="3" name="texture_format" type="int" enum="RenderingDevice.DataFormat" />
+			<param index="3" name="texture_format" type="int" enum="RenderingServer.TextureDrawableFormat" />
 			<param index="4" name="use_mipmaps" type="bool" default="false" />
 			<description>
 			</description>

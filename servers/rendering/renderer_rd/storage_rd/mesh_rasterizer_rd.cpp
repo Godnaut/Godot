@@ -201,7 +201,29 @@ void MeshRasterizerRD::texture_drawable_draw_mesh(RID p_texture_drawable, RID p_
 	rasterization_state.cull_mode = (RD::PolygonCullMode)shader_data->cull_modei;
 
 	RD::PipelineColorBlendState blend_state;
-	blend_state.attachments = { MaterialStorage::ShaderData::blend_mode_to_blend_attachment((MaterialStorage::ShaderData::BlendMode)p_blend_mode) };
+	RD::PipelineColorBlendState::Attachment blend_attachment;
+	switch (p_blend_mode) {
+		case RenderingServer::BLEND_MODE_MIX:
+			blend_attachment = MaterialStorage::ShaderData::blend_mode_to_blend_attachment(MaterialStorage::ShaderData::BLEND_MODE_MIX);
+			break;
+		case RenderingServer::BLEND_MODE_ADD:
+			blend_attachment = MaterialStorage::ShaderData::blend_mode_to_blend_attachment(MaterialStorage::ShaderData::BLEND_MODE_ADD);
+			break;
+		case RenderingServer::BLEND_MODE_SUB:
+			blend_attachment = MaterialStorage::ShaderData::blend_mode_to_blend_attachment(MaterialStorage::ShaderData::BLEND_MODE_SUB);
+			break;
+		case RenderingServer::BLEND_MODE_MUL:
+			blend_attachment = MaterialStorage::ShaderData::blend_mode_to_blend_attachment(MaterialStorage::ShaderData::BLEND_MODE_MUL);
+			break;
+		case RenderingServer::BLEND_MODE_PREMULTIPLIED_ALPHA:
+			blend_attachment = MaterialStorage::ShaderData::blend_mode_to_blend_attachment(MaterialStorage::ShaderData::BLEND_MODE_PREMULTIPLIED_ALPHA);
+			break;
+		case RenderingServer::BLEND_MODE_CLEAR:
+		case RenderingServer::BLEND_MODE_DISABLED:
+			blend_attachment = MaterialStorage::ShaderData::blend_mode_to_blend_attachment(MaterialStorage::ShaderData::BLEND_MODE_DISABLED);
+			break;
+	}
+	blend_state.attachments = { blend_attachment };
 
 	RID pipeline_rid = RD::get_singleton()->render_pipeline_create(shader_data->shader_rd, fb_fmt, vertex_format, primitive, rasterization_state, {}, {}, blend_state);
 

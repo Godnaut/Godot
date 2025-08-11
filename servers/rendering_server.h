@@ -1181,17 +1181,29 @@ public:
 
 	enum TextureDrawableBlendMode {
 		BLEND_MODE_CLEAR = -1,
+		BLEND_MODE_DISABLED,
 		BLEND_MODE_MIX,
 		BLEND_MODE_ADD,
 		BLEND_MODE_SUB,
 		BLEND_MODE_MUL,
-		BLEND_MODE_ALPHA_TO_COVERAGE,
 		BLEND_MODE_PREMULTIPLIED_ALPHA,
-		BLEND_MODE_DISABLED
 	};
 
-	virtual RID texture_drawable_2d_create(int p_width, int p_height, RD::DataFormat p_texture_format, bool p_use_mipmaps = false) = 0;
-	virtual RID texture_drawable_2d_layered_create(int p_width, int p_height, int p_layers, TextureLayeredType p_layered_type, RD::DataFormat p_texture_format, bool p_use_mipmaps = false) = 0;
+	enum TextureDrawableFormat {
+		TEXTURE_DRAWABLE_FORMAT_R8 = RD::DATA_FORMAT_R8_UNORM,
+		TEXTURE_DRAWABLE_FORMAT_RH = RD::DATA_FORMAT_R16_SFLOAT,
+		TEXTURE_DRAWABLE_FORMAT_RF = RD::DATA_FORMAT_R32_SFLOAT,
+		TEXTURE_DRAWABLE_FORMAT_RG8 = RD::DATA_FORMAT_R8G8_UNORM,
+		TEXTURE_DRAWABLE_FORMAT_RGH = RD::DATA_FORMAT_R16G16_SFLOAT,
+		TEXTURE_DRAWABLE_FORMAT_RGF = RD::DATA_FORMAT_R32G32_SFLOAT,
+		TEXTURE_DRAWABLE_FORMAT_RGBA8_SRGB = RD::DATA_FORMAT_R8G8B8A8_SRGB,
+		TEXTURE_DRAWABLE_FORMAT_RGBA8 = RD::DATA_FORMAT_R8G8B8A8_UNORM,
+		TEXTURE_DRAWABLE_FORMAT_RGBAH = RD::DATA_FORMAT_R16G16B16A16_SFLOAT,
+		TEXTURE_DRAWABLE_FORMAT_RGBAF = RD::DATA_FORMAT_R32G32B32A32_SFLOAT
+	};
+
+	virtual RID texture_drawable_2d_create(int p_width, int p_height, TextureDrawableFormat p_texture_format, bool p_use_mipmaps = false) = 0;
+	virtual RID texture_drawable_2d_layered_create(int p_width, int p_height, int p_layers, TextureLayeredType p_layered_type, TextureDrawableFormat p_texture_format, bool p_use_mipmaps = false) = 0;
 	virtual void texture_drawable_draw_mesh(RID p_texture_drawable, RID p_material, RID p_mesh, uint32_t p_surface_index, TextureDrawableBlendMode p_blend_mode, const Color &p_clear_color, int p_layer = 0) = 0;
 	virtual void texture_drawable_blit_rect(RID p_texture_drawable, Rect2i p_rect, RID p_source_texture, const Color &p_modulate, TextureDrawableBlendMode p_blend_mode, const Color &p_clear_color, int p_layer = 0) = 0;
 	virtual void texture_drawable_generate_mipmaps(RID p_texture_drawable, int p_layer = 0) = 0;
@@ -1979,6 +1991,7 @@ VARIANT_ENUM_CAST(RenderingServer::ViewportSDFScale);
 VARIANT_ENUM_CAST(RenderingServer::ViewportVRSMode);
 VARIANT_ENUM_CAST(RenderingServer::ViewportVRSUpdateMode);
 VARIANT_ENUM_CAST(RenderingServer::TextureDrawableBlendMode);
+VARIANT_ENUM_CAST(RenderingServer::TextureDrawableFormat);
 VARIANT_ENUM_CAST(RenderingServer::SkyMode);
 VARIANT_ENUM_CAST(RenderingServer::CompositorEffectCallbackType);
 VARIANT_ENUM_CAST(RenderingServer::CompositorEffectFlags);

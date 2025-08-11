@@ -43,7 +43,7 @@ class RasterizedMeshTexture : public Texture2D {
 	Color clear_color = Color(0, 0, 0, 0);
 	Ref<Mesh> mesh;
 	Ref<Material> material;
-	RD::DataFormat texture_format = RD::DATA_FORMAT_R8G8B8A8_SRGB;
+	RS::TextureDrawableFormat texture_format = RS::TEXTURE_DRAWABLE_FORMAT_RGBA8_SRGB;
 	bool generate_mipmaps = false;
 
 	RID texture;
@@ -80,8 +80,8 @@ public:
 	void set_surface_index(int p_surface_index);
 	int get_surface_index() const;
 
-	void set_texture_format(RD::DataFormat p_texture_format);
-	RD::DataFormat get_texture_format() const;
+	void set_texture_format(RS::TextureDrawableFormat p_texture_format);
+	RS::TextureDrawableFormat get_texture_format() const;
 
 	void set_generate_mipmaps(bool p_generate_mipmaps);
 	bool is_generating_mipmaps() const;

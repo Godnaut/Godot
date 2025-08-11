@@ -126,13 +126,13 @@ int RasterizedMeshTexture::get_surface_index() const {
 	return surface_index;
 }
 
-void RasterizedMeshTexture::set_texture_format(RD::DataFormat p_texture_format) {
+void RasterizedMeshTexture::set_texture_format(RS::TextureDrawableFormat p_texture_format) {
 	texture_format = p_texture_format;
 	texture_dirty = true;
 	queue_update();
 }
 
-RD::DataFormat RasterizedMeshTexture::get_texture_format() const {
+RS::TextureDrawableFormat RasterizedMeshTexture::get_texture_format() const {
 	return texture_format;
 }
 
@@ -205,13 +205,14 @@ void RasterizedMeshTexture::_bind_methods() {
 	ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "mesh", PROPERTY_HINT_RESOURCE_TYPE, "Mesh"), "set_mesh", "get_mesh");
 	ADD_PROPERTY(PropertyInfo(Variant::INT, "surface_index", PROPERTY_HINT_RANGE, "0,10,1,or_greater"), "set_surface_index", "get_surface_index");
 	ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "material", PROPERTY_HINT_RESOURCE_TYPE, "ShaderMaterial"), "set_material", "get_material");
-	ADD_PROPERTY(PropertyInfo(Variant::INT, "texture_format", PROPERTY_HINT_ENUM, vformat("R8:%d,RH:%d,RF:%d,RG8:%d,RGH:%d,RGF:%d,RGBA8_SRGB:%d,RGBA8:%d,RGBAH:%d,RGBAF:%d",
-																						  // R.
-																						  RD::DATA_FORMAT_R8_UNORM, RD::DATA_FORMAT_R16_SFLOAT, RD::DATA_FORMAT_R32_SFLOAT,
-																						  // RG.
-																						  RD::DATA_FORMAT_R8G8_UNORM, RD::DATA_FORMAT_R16G16_SFLOAT, RD::DATA_FORMAT_R32G32_SFLOAT,
-																						  // RGBA.
-																						  RD::DATA_FORMAT_R8G8B8A8_SRGB, RD::DATA_FORMAT_R8G8B8A8_UNORM, RD::DATA_FORMAT_R16G16B16A16_SFLOAT, RD::DATA_FORMAT_R32G32B32A32_SFLOAT)),
+	ADD_PROPERTY(PropertyInfo(Variant::INT, "texture_format", PROPERTY_HINT_ENUM,
+						 vformat("R8:%d,RH:%d,RF:%d,RG8:%d,RGH:%d,RGF:%d,RGBA8_SRGB:%d,RGBA8:%d,RGBAH:%d,RGBAF:%d",
+								 // R
+								 RS::TEXTURE_DRAWABLE_FORMAT_R8, RS::TEXTURE_DRAWABLE_FORMAT_RH, RS::TEXTURE_DRAWABLE_FORMAT_RF,
+								 // RG
+								 RS::TEXTURE_DRAWABLE_FORMAT_RG8, RS::TEXTURE_DRAWABLE_FORMAT_RGH, RS::TEXTURE_DRAWABLE_FORMAT_RGF,
+								 // RGBA
+								 RS::TEXTURE_DRAWABLE_FORMAT_RGBA8_SRGB, RS::TEXTURE_DRAWABLE_FORMAT_RGBA8, RS::TEXTURE_DRAWABLE_FORMAT_RGBAH, RS::TEXTURE_DRAWABLE_FORMAT_RGBAF)),
 			"set_texture_format", "get_texture_format");
 	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "generate_mipmaps"), "set_generate_mipmaps", "is_generating_mipmaps");
 }

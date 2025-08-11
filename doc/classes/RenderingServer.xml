@@ -3754,7 +3754,7 @@
 			<return type="RID" />
 			<param index="0" name="width" type="int" />
 			<param index="1" name="height" type="int" />
-			<param index="2" name="texture_format" type="int" enum="RenderingDevice.DataFormat" />
+			<param index="2" name="texture_format" type="int" enum="RenderingServer.TextureDrawableFormat" />
 			<param index="3" name="use_mipmaps" type="bool" default="false" />
 			<description>
 			</description>
@@ -3765,7 +3765,7 @@
 			<param index="1" name="height" type="int" />
 			<param index="2" name="layers" type="int" />
 			<param index="3" name="layererd_type" type="int" enum="RenderingServer.TextureLayeredType" />
-			<param index="4" name="texture_format" type="int" enum="RenderingDevice.DataFormat" />
+			<param index="4" name="texture_format" type="int" enum="RenderingServer.TextureDrawableFormat" />
 			<param index="5" name="use_mipmaps" type="bool" default="false" />
 			<description>
 			</description>
@@ -4816,19 +4816,37 @@
 		</constant>
 		<constant name="BLEND_MODE_CLEAR" value="-1" enum="TextureDrawableBlendMode">
 		</constant>
-		<constant name="BLEND_MODE_MIX" value="0" enum="TextureDrawableBlendMode">
+		<constant name="BLEND_MODE_DISABLED" value="0" enum="TextureDrawableBlendMode">
 		</constant>
-		<constant name="BLEND_MODE_ADD" value="1" enum="TextureDrawableBlendMode">
+		<constant name="BLEND_MODE_MIX" value="1" enum="TextureDrawableBlendMode">
 		</constant>
-		<constant name="BLEND_MODE_SUB" value="2" enum="TextureDrawableBlendMode">
+		<constant name="BLEND_MODE_ADD" value="2" enum="TextureDrawableBlendMode">
 		</constant>
-		<constant name="BLEND_MODE_MUL" value="3" enum="TextureDrawableBlendMode">
+		<constant name="BLEND_MODE_SUB" value="3" enum="TextureDrawableBlendMode">
 		</constant>
-		<constant name="BLEND_MODE_ALPHA_TO_COVERAGE" value="4" enum="TextureDrawableBlendMode">
+		<constant name="BLEND_MODE_MUL" value="4" enum="TextureDrawableBlendMode">
 		</constant>
 		<constant name="BLEND_MODE_PREMULTIPLIED_ALPHA" value="5" enum="TextureDrawableBlendMode">
 		</constant>
-		<constant name="BLEND_MODE_DISABLED" value="6" enum="TextureDrawableBlendMode">
+		<constant name="TEXTURE_DRAWABLE_FORMAT_R8" value="8" enum="TextureDrawableFormat">
+		</constant>
+		<constant name="TEXTURE_DRAWABLE_FORMAT_RH" value="75" enum="TextureDrawableFormat">
+		</constant>
+		<constant name="TEXTURE_DRAWABLE_FORMAT_RF" value="99" enum="TextureDrawableFormat">
+		</constant>
+		<constant name="TEXTURE_DRAWABLE_FORMAT_RG8" value="15" enum="TextureDrawableFormat">
+		</constant>
+		<constant name="TEXTURE_DRAWABLE_FORMAT_RGH" value="82" enum="TextureDrawableFormat">
+		</constant>
+		<constant name="TEXTURE_DRAWABLE_FORMAT_RGF" value="102" enum="TextureDrawableFormat">
+		</constant>
+		<constant name="TEXTURE_DRAWABLE_FORMAT_RGBA8_SRGB" value="42" enum="TextureDrawableFormat">
+		</constant>
+		<constant name="TEXTURE_DRAWABLE_FORMAT_RGBA8" value="36" enum="TextureDrawableFormat">
+		</constant>
+		<constant name="TEXTURE_DRAWABLE_FORMAT_RGBAH" value="96" enum="TextureDrawableFormat">
+		</constant>
+		<constant name="TEXTURE_DRAWABLE_FORMAT_RGBAF" value="108" enum="TextureDrawableFormat">
 		</constant>
 		<constant name="LIGHT_PROJECTOR_FILTER_NEAREST" value="0" enum="LightProjectorFilter">
 			Nearest-neighbor filter for light projectors (use for pixel art light projectors). No mipmaps are used for rendering, which means light projectors at a distance will look sharp but grainy. This has roughly the same performance cost as using mipmaps.

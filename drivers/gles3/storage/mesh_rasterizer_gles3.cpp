@@ -123,10 +123,6 @@ void MeshRasterizerGLES3::texture_drawable_draw_mesh(RID p_texture_drawable, RID
 			glBlendEquation(GL_FUNC_ADD);
 			glBlendFuncSeparate(GL_DST_COLOR, GL_ZERO, GL_DST_ALPHA, GL_ZERO);
 			break;
-		case RS::TextureDrawableBlendMode::BLEND_MODE_ALPHA_TO_COVERAGE:
-			glBlendEquation(GL_FUNC_ADD);
-			glBlendFuncSeparate(GL_ONE, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ZERO);
-			break;
 		case RS::TextureDrawableBlendMode::BLEND_MODE_PREMULTIPLIED_ALPHA:
 			glBlendEquation(GL_FUNC_ADD);
 			glBlendFuncSeparate(GL_ONE, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);

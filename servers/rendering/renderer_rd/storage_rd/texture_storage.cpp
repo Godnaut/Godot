@@ -3278,9 +3278,9 @@ void TextureStorage::update_decal_buffer(const PagedArray<RID> &p_decals, const 
 
 /* TEXTURE DRAWABLE API */
 
-void TextureStorage::texture_drawable_2d_initialize(RID p_texture_drawable, int p_width, int p_height, RD::DataFormat p_texture_format, bool p_use_mipmaps) {
+void TextureStorage::texture_drawable_2d_initialize(RID p_texture_drawable, int p_width, int p_height, RS::TextureDrawableFormat p_texture_format, bool p_use_mipmaps) {
 	TextureFromRDFormat imfmt;
-	_texture_format_from_rd(p_texture_format, imfmt);
+	_texture_format_from_rd((RD::DataFormat)p_texture_format, imfmt);
 	ERR_FAIL_COND(imfmt.image_format == Image::FORMAT_MAX);
 	uint32_t mipmaps = p_use_mipmaps ? (Image::get_image_required_mipmaps(p_width, p_height, imfmt.image_format) + 1) : 1;
 	RD::TextureFormat rd_format;
@@ -3311,7 +3311,7 @@ void TextureStorage::texture_drawable_2d_initialize(RID p_texture_drawable, int 
 	texture.is_render_target = false;
 	texture.is_proxy = false;
 	// Tell `drawable_texture_draw_mesh` whether to use srgb view.
-	texture.texture_drawable_use_srgb = p_texture_format == imfmt.rd_format_srgb;
+	texture.texture_drawable_use_srgb = (RD::DataFormat)p_texture_format == imfmt.rd_format_srgb;
 	if (texture.rd_format_srgb != RD::DATA_FORMAT_MAX) {
 		rd_format.shareable_formats.push_back(texture.rd_format);
 		rd_format.shareable_formats.push_back(texture.rd_format_srgb);
@@ -3335,13 +3335,13 @@ void TextureStorage::texture_drawable_2d_initialize(RID p_texture_drawable, int 
 	texture_owner.initialize_rid(p_texture_drawable, texture);
 }
 
-void TextureStorage::texture_drawable_2d_layered_initialize(RID p_texture_drawable, int p_width, int p_height, int p_layers, RS::TextureLayeredType p_layered_type, RD::DataFormat p_texture_format, bool p_use_mipmaps) {
+void TextureStorage::texture_drawable_2d_layered_initialize(RID p_texture_drawable, int p_width, int p_height, int p_layers, RS::TextureLayeredType p_layered_type, RS::TextureDrawableFormat p_texture_format, bool p_use_mipmaps) {
 	ERR_FAIL_COND(p_layers <= 0);
 	ERR_FAIL_COND(p_layered_type == RS::TEXTURE_LAYERED_CUBEMAP && p_layers != 6);
 	ERR_FAIL_COND(p_layered_type == RS::TEXTURE_LAYERED_CUBEMAP_ARRAY && (p_layers < 6 || (p_layers % 6) != 0));
 
 	TextureFromRDFormat imfmt;
-	_texture_format_from_rd(p_texture_format, imfmt);
+	_texture_format_from_rd((RD::DataFormat)p_texture_format, imfmt);
 	ERR_FAIL_COND(imfmt.image_format == Image::FORMAT_MAX);
 	uint32_t mipmaps = Image::get_image_required_mipmaps(p_width, p_height, imfmt.image_format);
 	RD::TextureFormat rd_format;
@@ -3387,7 +3387,7 @@ void TextureStorage::texture_drawable_2d_layered_initialize(RID p_texture_drawab
 	texture.is_proxy = false;
 
 	// Tell `drawable_texture_draw_mesh` whether to use srgb view.
-	texture.texture_drawable_use_srgb = p_texture_format == imfmt.rd_format_srgb;
+	texture.texture_drawable_use_srgb = (RD::DataFormat)p_texture_format == imfmt.rd_format_srgb;
 	if (texture.rd_format_srgb != RD::DATA_FORMAT_MAX) {
 		rd_format.shareable_formats.push_back(texture.rd_format);
 		rd_format.shareable_formats.push_back(texture.rd_format_srgb);

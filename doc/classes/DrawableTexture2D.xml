@@ -30,7 +30,7 @@
 		<method name="setup">
 			<return type="void" />
 			<param index="0" name="size" type="Vector2i" />
-			<param index="1" name="texture_format" type="int" enum="RenderingDevice.DataFormat" />
+			<param index="1" name="texture_format" type="int" enum="RenderingServer.TextureDrawableFormat" />
 			<param index="2" name="use_mipmaps" type="bool" default="false" />
 			<description>
 			</description>
