@@ -32,6 +32,9 @@
 
 #if defined(LINUXBSD_ENABLED)
 #include "camera_linux.h"
+#if defined(PIPEWIRE_ENABLED)
+#include "camera_pipewire.h"
+#endif
 #endif
 #if defined(WINDOWS_ENABLED)
 #include "camera_win.h"
@@ -49,7 +52,11 @@ void initialize_camera_module(ModuleInitializationLevel p_level) {
 	}
 
 #if defined(LINUXBSD_ENABLED)
+#if defined(PIPEWIRE_ENABLED)
+	CameraServer::make_default<CameraPipeWire>();
+#else
 	CameraServer::make_default<CameraLinux>();
+#endif
 #endif
 #if defined(WINDOWS_ENABLED)
 	CameraServer::make_default<CameraWindows>();
