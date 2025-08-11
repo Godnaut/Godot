@@ -31,7 +31,7 @@
 #include "mesh_rasterizer.h"
 #include "servers/rendering/rendering_server_globals.h"
 
-void MeshRasterizer::texture_drawable_blit_rect(RID p_texture_drawable, Rect2i p_rect, RID p_source_texture, const Color &p_modulate, RS::TextureDrawableBlendMode p_blend_mode, const Color &p_clear_color) {
+void MeshRasterizer::texture_drawable_blit_rect(RID p_texture_drawable, Rect2i p_rect, RID p_source_texture, const Color &p_modulate, RS::TextureDrawableBlendMode p_blend_mode, const Color &p_clear_color, int p_layer) {
 	Vector2 size = RSG::texture_storage->texture_2d_get_size(p_texture_drawable);
 	MutexLock local_lock(material_mutex);
 	RSG::material_storage->material_set_param(default_blit_material, SNAME("source_tex"), p_source_texture);
@@ -40,7 +40,7 @@ void MeshRasterizer::texture_drawable_blit_rect(RID p_texture_drawable, Rect2i p
 	RSG::material_storage->material_set_param(default_blit_material, SNAME("region"), p_rect.size);
 	RSG::material_storage->material_set_param(default_blit_material, SNAME("size"), size);
 
-	texture_drawable_draw_mesh(p_texture_drawable, default_blit_material, default_blit_mesh, 0, p_blend_mode, p_clear_color);
+	texture_drawable_draw_mesh(p_texture_drawable, default_blit_material, default_blit_mesh, 0, p_blend_mode, p_clear_color, p_layer);
 }
 
 void MeshRasterizer::initialize() {

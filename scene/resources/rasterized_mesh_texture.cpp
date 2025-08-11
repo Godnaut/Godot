@@ -159,7 +159,7 @@ void RasterizedMeshTexture::force_draw() {
 		return;
 	}
 	if (texture_dirty) {
-		RID new_texture = RS::get_singleton()->texture_drawable_create(size.width, size.height, texture_format, generate_mipmaps);
+		RID new_texture = RS::get_singleton()->texture_drawable_2d_create(size.width, size.height, texture_format, generate_mipmaps);
 		RS::get_singleton()->texture_replace(texture, new_texture);
 	}
 	Ref<ShaderMaterial> shader_material = material;

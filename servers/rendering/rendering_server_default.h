@@ -246,8 +246,9 @@ public:
 
 	/* TEXTURE DRAWABLE API */
 
-	FUNCRIDTEX4(texture_drawable, int, int, RD::DataFormat, bool);
-	FUNC1(texture_drawable_generate_mipmaps, RID);
+	FUNCRIDTEX4(texture_drawable_2d, int, int, RD::DataFormat, bool);
+	FUNCRIDTEX6(texture_drawable_2d_layered, int, int, int, RS::TextureLayeredType, RD::DataFormat, bool);
+	FUNC2(texture_drawable_generate_mipmaps, RID, int);
 
 #undef ServerName
 #undef server_name
@@ -255,8 +256,8 @@ public:
 #define ServerName MeshRasterizer
 #define server_name RSG::mesh_rasterizer
 
-	FUNC6(texture_drawable_draw_mesh, RID, RID, RID, uint32_t, RS::TextureDrawableBlendMode, const Color &);
-	FUNC6(texture_drawable_blit_rect, RID, Rect2i, RID, const Color &, TextureDrawableBlendMode, const Color &);
+	FUNC7(texture_drawable_draw_mesh, RID, RID, RID, uint32_t, RS::TextureDrawableBlendMode, const Color &, int);
+	FUNC7(texture_drawable_blit_rect, RID, Rect2i, RID, const Color &, TextureDrawableBlendMode, const Color &, int);
 
 	/* SHADER API */
 

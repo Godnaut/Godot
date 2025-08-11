@@ -2502,10 +2502,11 @@ void RenderingServer::_bind_methods() {
 	BIND_ENUM_CONSTANT(BLEND_MODE_PREMULTIPLIED_ALPHA);
 	BIND_ENUM_CONSTANT(BLEND_MODE_DISABLED);
 
-	ClassDB::bind_method(D_METHOD("texture_drawable_create", "width", "height", "texture_format", "use_mipmaps"), &RenderingServer::texture_drawable_create, DEFVAL(false));
-	ClassDB::bind_method(D_METHOD("texture_drawable_generate_mipmaps", "texture_drawable"), &RenderingServer::texture_drawable_generate_mipmaps);
-	ClassDB::bind_method(D_METHOD("texture_drawable_draw_mesh", "texture_drawable", "material", "mesh", "surface_index", "blend_mode", "clear_color"), &RenderingServer::texture_drawable_draw_mesh);
-	ClassDB::bind_method(D_METHOD("texture_drawable_blit_rect", "texture_drawable", "rect", "source_texture", "modulate", "blend_mode", "clear_color"), &RenderingServer::texture_drawable_blit_rect);
+	ClassDB::bind_method(D_METHOD("texture_drawable_2d_create", "width", "height", "texture_format", "use_mipmaps"), &RenderingServer::texture_drawable_2d_create, DEFVAL(false));
+	ClassDB::bind_method(D_METHOD("texture_drawable_2d_layered_create", "width", "height", "layers", "layererd_type", "texture_format", "use_mipmaps"), &RenderingServer::texture_drawable_2d_layered_create, DEFVAL(false));
+	ClassDB::bind_method(D_METHOD("texture_drawable_generate_mipmaps", "texture_drawable", "layer"), &RenderingServer::texture_drawable_generate_mipmaps, DEFVAL(0));
+	ClassDB::bind_method(D_METHOD("texture_drawable_draw_mesh", "texture_drawable", "material", "mesh", "surface_index", "blend_mode", "clear_color", "layer"), &RenderingServer::texture_drawable_draw_mesh, DEFVAL(0));
+	ClassDB::bind_method(D_METHOD("texture_drawable_blit_rect", "texture_drawable", "rect", "source_texture", "modulate", "blend_mode", "clear_color", "layer"), &RenderingServer::texture_drawable_blit_rect, DEFVAL(0));
 
 	/* SKELETON API */
 

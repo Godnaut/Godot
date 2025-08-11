@@ -3750,6 +3750,26 @@
 				[b]Note:[/b] If using only the rendering device renderer, it's recommend to use [method RenderingDevice.texture_create_from_extension] together with [method RenderingServer.texture_rd_create], rather than this method. It will give you much more control over the texture's format and usage.
 			</description>
 		</method>
+		<method name="texture_drawable_2d_create">
+			<return type="RID" />
+			<param index="0" name="width" type="int" />
+			<param index="1" name="height" type="int" />
+			<param index="2" name="texture_format" type="int" enum="RenderingDevice.DataFormat" />
+			<param index="3" name="use_mipmaps" type="bool" default="false" />
+			<description>
+			</description>
+		</method>
+		<method name="texture_drawable_2d_layered_create">
+			<return type="RID" />
+			<param index="0" name="width" type="int" />
+			<param index="1" name="height" type="int" />
+			<param index="2" name="layers" type="int" />
+			<param index="3" name="layererd_type" type="int" enum="RenderingServer.TextureLayeredType" />
+			<param index="4" name="texture_format" type="int" enum="RenderingDevice.DataFormat" />
+			<param index="5" name="use_mipmaps" type="bool" default="false" />
+			<description>
+			</description>
+		</method>
 		<method name="texture_drawable_blit_rect">
 			<return type="void" />
 			<param index="0" name="texture_drawable" type="RID" />
@@ -3758,15 +3778,7 @@
 			<param index="3" name="modulate" type="Color" />
 			<param index="4" name="blend_mode" type="int" enum="RenderingServer.TextureDrawableBlendMode" />
 			<param index="5" name="clear_color" type="Color" />
-			<description>
-			</description>
-		</method>
-		<method name="texture_drawable_create">
-			<return type="RID" />
-			<param index="0" name="width" type="int" />
-			<param index="1" name="height" type="int" />
-			<param index="2" name="texture_format" type="int" enum="RenderingDevice.DataFormat" />
-			<param index="3" name="use_mipmaps" type="bool" default="false" />
+			<param index="6" name="layer" type="int" default="0" />
 			<description>
 			</description>
 		</method>
@@ -3778,12 +3790,14 @@
 			<param index="3" name="surface_index" type="int" />
 			<param index="4" name="blend_mode" type="int" enum="RenderingServer.TextureDrawableBlendMode" />
 			<param index="5" name="clear_color" type="Color" />
+			<param index="6" name="layer" type="int" default="0" />
 			<description>
 			</description>
 		</method>
 		<method name="texture_drawable_generate_mipmaps">
 			<return type="void" />
 			<param index="0" name="texture_drawable" type="RID" />
+			<param index="1" name="layer" type="int" default="0" />
 			<description>
 			</description>
 		</method>

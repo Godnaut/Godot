@@ -38,8 +38,7 @@ class Material;
 class DrawableTexture2D : public Texture2D {
 	GDCLASS(DrawableTexture2D, Texture2D);
 
-	Size2i size = Size2i(256, 256);
-
+	Size2i size;
 	RID texture;
 
 protected:
@@ -59,4 +58,60 @@ public:
 
 	DrawableTexture2D();
 	~DrawableTexture2D();
+};
+
+class DrawableTextureLayered : public TextureLayered {
+	GDCLASS(DrawableTextureLayered, TextureLayered)
+
+	LayeredType layer_type = LAYERED_TYPE_2D_ARRAY;
+	RID texture;
+	Image::Format image_format = Image::Format::FORMAT_MAX;
+	Size2i size;
+	uint32_t layers = 0;
+	uint32_t mipmaps = 0;
+
+protected:
+	static void _bind_methods();
+
+public:
+	virtual Image::Format get_format() const override;
+	virtual LayeredType get_layered_type() const override;
+	virtual int get_width() const override;
+	virtual int get_height() const override;
+	virtual int get_layers() const override;
+	virtual bool has_mipmaps() const override;
+	virtual RID get_rid() const override;
+
+	virtual Ref<Image> get_layer_data(int p_layer) const override;
+
+	void setup(Size2i p_size, int p_layers, LayeredType layer_type, RD::DataFormat p_texture_format, bool p_use_mipmaps = false);
+	void draw_mesh(const Ref<Material> &p_material, const Ref<Mesh> &p_mesh, uint32_t p_surface_index, RS::TextureDrawableBlendMode p_blend_mode, const Color &p_clear_color, int p_layer);
+	void blit_rect(Rect2i p_rect, const Ref<Texture2D> &p_source_texture, const Color &p_modulate, RS::TextureDrawableBlendMode p_blend_mode, const Color &p_clear_color, int p_layer);
+
+	DrawableTextureLayered(LayeredType p_layer_type);
+	~DrawableTextureLayered();
+};
+
+class DrawableTexture2DArray : public DrawableTextureLayered {
+	GDCLASS(DrawableTexture2DArray, DrawableTextureLayered)
+
+public:
+	DrawableTexture2DArray() :
+			DrawableTextureLayered(LAYERED_TYPE_2D_ARRAY) {}
+};
+
+class DrawableTextureCubemap : public DrawableTextureLayered {
+	GDCLASS(DrawableTextureCubemap, DrawableTextureLayered)
+
+public:
+	DrawableTextureCubemap() :
+			DrawableTextureLayered(LAYERED_TYPE_CUBEMAP) {}
+};
+
+class DrawableTextureCubemapArray : public DrawableTextureLayered {
+	GDCLASS(DrawableTextureCubemapArray, DrawableTextureLayered)
+
+public:
+	DrawableTextureCubemapArray() :
+			DrawableTextureLayered(LAYERED_TYPE_CUBEMAP_ARRAY) {}
 };

@@ -568,6 +568,13 @@ public:
 	Size2i texture_2d_get_size(RID p_texture) override;
 
 	//internal usage
+	_FORCE_INLINE_ RD::DataFormat texture_get_rd_format(RID p_texture, bool p_srgb = false) const {
+		ERR_FAIL_COND_V(p_texture.is_null(), RD::DATA_FORMAT_MAX);
+		Texture *tex = texture_owner.get_or_null(p_texture);
+		ERR_FAIL_NULL_V(tex, RD::DATA_FORMAT_MAX);
+		return p_srgb ? tex->rd_format_srgb : tex->rd_format;
+	}
+
 	_FORCE_INLINE_ TextureType texture_get_type(RID p_texture) {
 		RendererRD::TextureStorage::Texture *tex = texture_owner.get_or_null(p_texture);
 		if (tex == nullptr) {
@@ -730,8 +737,9 @@ public:
 
 	/* TEXTURE DRAWABLE API */
 
-	void texture_drawable_initialize(RID p_rid, int p_width, int p_height, RD::DataFormat p_texture_format, bool p_use_mipmaps = false) override;
-	void texture_drawable_generate_mipmaps(RID p_texture_drawable) override;
+	virtual void texture_drawable_2d_initialize(RID p_texture_drawable, int p_width, int p_height, RD::DataFormat p_texture_format, bool p_use_mipmaps = false) override;
+	virtual void texture_drawable_2d_layered_initialize(RID p_texture_drawable, int p_width, int p_height, int p_layers, RS::TextureLayeredType p_layered_type, RD::DataFormat p_texture_format, bool p_use_mipmaps = false) override;
+	virtual void texture_drawable_generate_mipmaps(RID p_texture_drawable, int p_layer = 0) override;
 
 	bool texture_drawable_is_srgb(RID p_rid);
 

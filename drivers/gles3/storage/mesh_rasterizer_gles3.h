@@ -40,7 +40,7 @@ enum MeshRasterizerUniformLocation {
 
 class MeshRasterizerGLES3 : public MeshRasterizer {
 public:
-	void texture_drawable_draw_mesh(RID p_texture_drawable, RID p_material, RID p_mesh, uint32_t p_surface_index, RS::TextureDrawableBlendMode p_blend_mode, const Color &p_clear_color) override;
+	void texture_drawable_draw_mesh(RID p_texture_drawable, RID p_material, RID p_mesh, uint32_t p_surface_index, RS::TextureDrawableBlendMode p_blend_mode, const Color &p_clear_color, int p_layer = 0) override;
 
 	MeshRasterizerGLES3();
 };

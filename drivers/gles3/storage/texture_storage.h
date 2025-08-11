@@ -570,6 +570,7 @@ public:
 	uint32_t texture_get_depth(RID p_texture) const;
 	void texture_bind(RID p_texture, uint32_t p_texture_no);
 
+	Texture::Type texture_get_type(RID p_texture) const;
 	Size2i texture_2d_get_size(RID p_texture) override;
 
 	/* TEXTURE ATLAS API */
@@ -622,8 +623,9 @@ public:
 
 	/* TEXTURE DRAWABLE API */
 
-	void texture_drawable_initialize(RID p_rid, int p_width, int p_height, RD::DataFormat p_texture_format, bool p_use_mipmaps = false) override;
-	void texture_drawable_generate_mipmaps(RID p_texture_drawable) override;
+	virtual void texture_drawable_2d_initialize(RID p_rid, int p_width, int p_height, RD::DataFormat p_texture_format, bool p_use_mipmaps = false) override;
+	virtual void texture_drawable_2d_layered_initialize(RID p_texture_drawable, int p_width, int p_height, int p_layers, RS::TextureLayeredType p_layered_type, RD::DataFormat p_texture_format, bool p_use_mipmaps = false) override;
+	virtual void texture_drawable_generate_mipmaps(RID p_texture_drawable, int p_layer = 0) override;
 
 	/* RENDER TARGET API */
 

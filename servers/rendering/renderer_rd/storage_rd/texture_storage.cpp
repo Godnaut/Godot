@@ -3278,25 +3278,11 @@ void TextureStorage::update_decal_buffer(const PagedArray<RID> &p_decals, const 
 
 /* TEXTURE DRAWABLE API */
 
-void TextureStorage::texture_drawable_initialize(RID p_rid, int p_width, int p_height, RD::DataFormat p_texture_format, bool p_use_mipmaps) {
+void TextureStorage::texture_drawable_2d_initialize(RID p_texture_drawable, int p_width, int p_height, RD::DataFormat p_texture_format, bool p_use_mipmaps) {
 	TextureFromRDFormat imfmt;
 	_texture_format_from_rd(p_texture_format, imfmt);
 	ERR_FAIL_COND(imfmt.image_format == Image::FORMAT_MAX);
-	uint32_t mipmaps = 1;
-	{
-		uint32_t w = p_width;
-		uint32_t h = p_height;
-		if (p_use_mipmaps) {
-			while (true) {
-				if (w == 1 && h == 1) {
-					break;
-				}
-				w = MAX(1u, w >> 1);
-				h = MAX(1u, h >> 1);
-				mipmaps++;
-			}
-		}
-	}
+	uint32_t mipmaps = Image::get_image_required_mipmaps(p_width, p_height, imfmt.image_format);
 	RD::TextureFormat rd_tex_format;
 	rd_tex_format.width = p_width;
 	rd_tex_format.height = p_height;
@@ -3324,7 +3310,8 @@ void TextureStorage::texture_drawable_initialize(RID p_rid, int p_width, int p_h
 	texture.height_2d = texture.height;
 	texture.is_render_target = false;
 	texture.is_proxy = false;
-	texture.texture_drawable_use_srgb = p_texture_format == imfmt.rd_format_srgb; // Tell `drawable_texture_draw_mesh` to use srgb view.
+	// Tell `drawable_texture_draw_mesh` whether to use srgb view.
+	texture.texture_drawable_use_srgb = p_texture_format == imfmt.rd_format_srgb;
 	if (texture.rd_format_srgb != RD::DATA_FORMAT_MAX) {
 		rd_tex_format.shareable_formats.push_back(texture.rd_format);
 		rd_tex_format.shareable_formats.push_back(texture.rd_format_srgb);
@@ -3345,18 +3332,80 @@ void TextureStorage::texture_drawable_initialize(RID p_rid, int p_width, int p_h
 		texture.rd_texture_srgb = RD::get_singleton()->texture_create_shared(rd_view, texture.rd_texture);
 	}
 
-	texture_owner.initialize_rid(p_rid, texture);
+	texture_owner.initialize_rid(p_texture_drawable, texture);
 }
 
-void RendererRD::TextureStorage::texture_drawable_generate_mipmaps(RID p_texture_drawable) {
+void TextureStorage::texture_drawable_2d_layered_initialize(RID p_texture_drawable, int p_width, int p_height, int p_layers, RS::TextureLayeredType p_layered_type, RD::DataFormat p_texture_format, bool p_use_mipmaps) {
+	ERR_FAIL_COND(p_layers <= 0);
+	ERR_FAIL_COND(p_layered_type == RS::TEXTURE_LAYERED_CUBEMAP && p_layers != 6);
+	ERR_FAIL_COND(p_layered_type == RS::TEXTURE_LAYERED_CUBEMAP_ARRAY && (p_layers < 6 || (p_layers % 6) != 0));
+
+	TextureFromRDFormat imfmt;
+	_texture_format_from_rd(p_texture_format, imfmt);
+	ERR_FAIL_COND(imfmt.image_format == Image::FORMAT_MAX);
+	uint32_t mipmaps = Image::get_image_required_mipmaps(p_width, p_height, imfmt.image_format);
+	RD::TextureFormat rd_tex_format;
+	rd_tex_format.width = p_width;
+	rd_tex_format.height = p_height;
+	rd_tex_format.mipmaps = mipmaps;
+	rd_tex_format.texture_type = RD::TEXTURE_TYPE_2D;
+	rd_tex_format.usage_bits = RD::TEXTURE_USAGE_SAMPLING_BIT | RD::TEXTURE_USAGE_COLOR_ATTACHMENT_BIT | RD::TEXTURE_USAGE_CAN_UPDATE_BIT | RD::TEXTURE_USAGE_CAN_COPY_FROM_BIT | RD::TEXTURE_USAGE_CAN_COPY_TO_BIT;
+	if (p_use_mipmaps && !CopyEffects::get_singleton()->get_prefer_raster_effects()) {
+		rd_tex_format.usage_bits |= RD::TEXTURE_USAGE_STORAGE_BIT;
+	}
+	rd_tex_format.format = imfmt.rd_format;
+
+	Texture texture;
+	texture.type = TextureStorage::TYPE_2D;
+	texture.width = p_width;
+	texture.height = p_height;
+	texture.layers = p_layers;
+	texture.mipmaps = mipmaps;
+	texture.depth = 1;
+	texture.format = imfmt.image_format;
+	texture.validated_format = imfmt.image_format;
+	texture.rd_type = rd_tex_format.texture_type;
+	texture.rd_format = imfmt.rd_format;
+	texture.rd_format_srgb = imfmt.rd_format_srgb;
+	texture.width_2d = texture.width;
+	texture.height_2d = texture.height;
+	texture.is_render_target = false;
+	texture.is_proxy = false;
+	// Tell `drawable_texture_draw_mesh` whether to use srgb view.
+	texture.texture_drawable_use_srgb = p_texture_format == imfmt.rd_format_srgb;
+	if (texture.rd_format_srgb != RD::DATA_FORMAT_MAX) {
+		rd_tex_format.shareable_formats.push_back(texture.rd_format);
+		rd_tex_format.shareable_formats.push_back(texture.rd_format_srgb);
+	}
+
+	RD::TextureView rd_view;
+	rd_view.format_override = (imfmt.rd_format == rd_tex_format.format) ? RD::DATA_FORMAT_MAX : imfmt.rd_format;
+	rd_view.swizzle_r = imfmt.swizzle_r;
+	rd_view.swizzle_g = imfmt.swizzle_g;
+	rd_view.swizzle_b = imfmt.swizzle_b;
+	rd_view.swizzle_a = imfmt.swizzle_a;
+	texture.rd_view = rd_view;
+	ERR_FAIL_COND(!RD::get_singleton()->texture_is_format_supported_for_usage(imfmt.rd_format, rd_tex_format.usage_bits));
+	texture.rd_texture = RD::get_singleton()->texture_create(rd_tex_format, rd_view);
+
+	rd_view.format_override = (imfmt.rd_format_srgb == rd_tex_format.format) ? RD::DATA_FORMAT_MAX : imfmt.rd_format_srgb;
+	if (texture.rd_format_srgb != RD::DATA_FORMAT_MAX && RD::get_singleton()->texture_is_format_supported_for_usage(imfmt.rd_format_srgb, RD::TEXTURE_USAGE_SAMPLING_BIT)) {
+		texture.rd_texture_srgb = RD::get_singleton()->texture_create_shared(rd_view, texture.rd_texture);
+	}
+
+	texture_owner.initialize_rid(p_texture_drawable, texture);
+}
+
+void RendererRD::TextureStorage::texture_drawable_generate_mipmaps(RID p_texture_drawable, int p_layer) {
+	ERR_FAIL_COND(!texture_owner.owns(p_texture_drawable));
 	RID rd_texture = texture_get_rd_texture(p_texture_drawable, false);
 	RD::TextureFormat tex_fmt = RD::get_singleton()->texture_get_format(rd_texture);
 	int mipmap_count = tex_fmt.mipmaps;
 	// Generate mipmaps.
 	for (int i = 1; i < mipmap_count; i++) {
 		Size2i mipmap_size = Size2i(tex_fmt.width / (1 << i), tex_fmt.height / (1 << i)).maxi(1);
-		RID tex_src = RD::get_singleton()->texture_create_shared_from_slice({}, rd_texture, 0, i - 1);
-		RID tex_dst = RD::get_singleton()->texture_create_shared_from_slice({}, rd_texture, 0, i);
+		RID tex_src = RD::get_singleton()->texture_create_shared_from_slice({}, rd_texture, p_layer, i - 1);
+		RID tex_dst = RD::get_singleton()->texture_create_shared_from_slice({}, rd_texture, p_layer, i);
 
 		if (CopyEffects::get_singleton()->get_prefer_raster_effects()) {
 			CopyEffects::get_singleton()->make_mipmap_raster(tex_src, tex_dst, mipmap_size);

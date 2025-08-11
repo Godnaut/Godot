@@ -29,7 +29,6 @@
 /**************************************************************************/
 
 #include "mesh_rasterizer_rd.h"
-#include "servers/rendering/renderer_rd/framebuffer_cache_rd.h"
 #include "servers/rendering/renderer_rd/storage_rd/mesh_storage.h"
 #include "servers/rendering/renderer_rd/uniform_set_cache_rd.h"
 
@@ -160,7 +159,7 @@ static RD::RenderPrimitive _primitive_type_to_render_primitive(RS::PrimitiveType
 	}
 }
 
-void MeshRasterizerRD::texture_drawable_draw_mesh(RID p_texture_drawable, RID p_material, RID p_mesh, uint32_t p_surface_index, RS::TextureDrawableBlendMode p_blend_mode, const Color &p_clear_color) {
+void MeshRasterizerRD::texture_drawable_draw_mesh(RID p_texture_drawable, RID p_material, RID p_mesh, uint32_t p_surface_index, RS::TextureDrawableBlendMode p_blend_mode, const Color &p_clear_color, int p_layer) {
 	MaterialStorage::get_singleton()->_update_global_shader_uniforms(); //must do before materials, so it can queue them for update
 	MaterialStorage::get_singleton()->_update_queued_materials();
 
@@ -187,10 +186,15 @@ void MeshRasterizerRD::texture_drawable_draw_mesh(RID p_texture_drawable, RID p_
 
 	TextureStorage *texture_storage = TextureStorage::get_singleton();
 	bool use_srgb = texture_storage->texture_drawable_is_srgb(p_texture_drawable);
-	RID rd_texture = texture_storage->texture_get_rd_texture(p_texture_drawable, use_srgb);
-	RD::TextureFormat tex_fmt = RD::get_singleton()->texture_get_format(rd_texture);
+	RID rd_texture = texture_storage->texture_get_rd_texture(p_texture_drawable);
+	RD::DataFormat tex_fmt = texture_storage->texture_get_rd_format(p_texture_drawable, use_srgb);
+	RD::TextureView tex_view;
+	tex_view.format_override = tex_fmt;
+	RID rd_texture_slice = RD::get_singleton()->texture_create_shared_from_slice(tex_view, rd_texture, p_layer, 0);
 
-	RID framebuffer_rid = FramebufferCacheRD::get_singleton()->get_cache(rd_texture);
+	Vector<RID> tex_attachments;
+	tex_attachments.push_back(rd_texture_slice);
+	RID framebuffer_rid = RD::get_singleton()->framebuffer_create(tex_attachments);
 	RD::FramebufferFormatID fb_fmt = RD::get_singleton()->framebuffer_get_format(framebuffer_rid);
 
 	RD::PipelineRasterizationState rasterization_state;
@@ -199,11 +203,11 @@ void MeshRasterizerRD::texture_drawable_draw_mesh(RID p_texture_drawable, RID p_
 	RD::PipelineColorBlendState blend_state;
 	blend_state.attachments = { MaterialStorage::ShaderData::blend_mode_to_blend_attachment((MaterialStorage::ShaderData::BlendMode)p_blend_mode) };
 
-	RID pipeline = RD::get_singleton()->render_pipeline_create(shader_data->shader_rd, fb_fmt, vertex_format, primitive, rasterization_state, {}, {}, blend_state);
+	RID pipeline_rid = RD::get_singleton()->render_pipeline_create(shader_data->shader_rd, fb_fmt, vertex_format, primitive, rasterization_state, {}, {}, blend_state);
 
 	LocalVector<Color> clear_colors = { use_srgb ? p_clear_color.srgb_to_linear() : p_clear_color };
 	RD::DrawListID draw_list = RD::get_singleton()->draw_list_begin(framebuffer_rid, p_blend_mode == RS::BLEND_MODE_CLEAR ? RD::DRAW_CLEAR_ALL : RD::DRAW_DEFAULT_ALL, clear_colors);
-	RD::get_singleton()->draw_list_bind_render_pipeline(draw_list, pipeline);
+	RD::get_singleton()->draw_list_bind_render_pipeline(draw_list, pipeline_rid);
 
 	// Vertex
 	if (vertex_array_rid.is_valid()) {
@@ -224,7 +228,9 @@ void MeshRasterizerRD::texture_drawable_draw_mesh(RID p_texture_drawable, RID p_
 	RD::get_singleton()->draw_list_draw(draw_list, index_array_rid.is_valid(), 1);
 	RD::get_singleton()->draw_list_end();
 
-	RD::get_singleton()->free(pipeline);
+	RD::get_singleton()->free(pipeline_rid);
+	RD::get_singleton()->free(framebuffer_rid);
+	RD::get_singleton()->free(rd_texture_slice);
 }
 
 MeshRasterizerRD::MeshRasterizerRD() {

@@ -1055,6 +1055,10 @@ void register_scene_types() {
 	GDREGISTER_CLASS(Texture3DRD);
 
 	GDREGISTER_CLASS(DrawableTexture2D);
+	GDREGISTER_ABSTRACT_CLASS(DrawableTextureLayered);
+	GDREGISTER_CLASS(DrawableTexture2DArray);
+	GDREGISTER_CLASS(DrawableTextureCubemap);
+	GDREGISTER_CLASS(DrawableTextureCubemapArray);
 	GDREGISTER_CLASS(RasterizedMeshTexture);
 
 	GDREGISTER_CLASS(Animation);

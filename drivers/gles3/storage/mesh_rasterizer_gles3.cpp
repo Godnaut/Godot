@@ -53,7 +53,7 @@ static GLenum _primitive_type_to_render_primitive(RS::PrimitiveType p_primitive)
 	}
 }
 
-void MeshRasterizerGLES3::texture_drawable_draw_mesh(RID p_texture_drawable, RID p_material, RID p_mesh, uint32_t p_surface_index, RS::TextureDrawableBlendMode p_blend_mode, const Color &p_clear_color) {
+void MeshRasterizerGLES3::texture_drawable_draw_mesh(RID p_texture_drawable, RID p_material, RID p_mesh, uint32_t p_surface_index, RS::TextureDrawableBlendMode p_blend_mode, const Color &p_clear_color, int p_layer) {
 	MaterialStorage::get_singleton()->_update_global_shader_uniforms(); //must do before materials, so it can queue them for update
 	MaterialStorage::get_singleton()->_update_queued_materials();
 
@@ -75,6 +75,9 @@ void MeshRasterizerGLES3::texture_drawable_draw_mesh(RID p_texture_drawable, RID
 	GLenum primitive_gl = _primitive_type_to_render_primitive(mesh_storage->mesh_surface_get_primitive(surface));
 	ERR_FAIL_COND(primitive_gl == (GLenum)-1);
 
+	Texture::Type texture_type = texture_storage->texture_get_type(p_texture_drawable);
+	ERR_FAIL_COND_MSG(texture_type == Texture::TYPE_3D, "Texture Drawable 3D is not supported yet.");
+
 	GLuint index_buffer = mesh_storage->mesh_surface_get_index_buffer(surface, 0);
 	GLuint vertex_array;
 	uint64_t input_mask = shader_data->vertex_input_mask;
@@ -87,7 +90,11 @@ void MeshRasterizerGLES3::texture_drawable_draw_mesh(RID p_texture_drawable, RID
 	GLuint fbo;
 	glGenFramebuffers(1, &fbo);
 	glBindFramebuffer(GL_FRAMEBUFFER, fbo);
-	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex_id, 0);
+	if (texture_type == Texture::TYPE_2D) {
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex_id, 0);
+	} else if (texture_type == Texture::TYPE_LAYERED) {
+		glFramebufferTextureLayer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, tex_id, 0, p_layer);
+	}
 	glViewport(0, 0, size.x, size.y);
 
 	glEnable(GL_BLEND);
