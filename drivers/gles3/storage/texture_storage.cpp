@@ -2201,8 +2201,11 @@ void GLES3::TextureStorage::texture_drawable_2d_layered_initialize(RID p_texture
 void GLES3::TextureStorage::texture_drawable_generate_mipmaps(RID p_texture_drawable, int p_layer) {
 	Texture *texture = texture_owner.get_or_null(p_texture_drawable);
 	ERR_FAIL_NULL(texture);
-	// TODO
-	ERR_FAIL_COND_MSG(texture->target != GL_TEXTURE_2D, "Generating mipmaps for layered texture is not implemented yet.");
+	if (texture->target != GL_TEXTURE_2D) {
+		// `gaussian_blur()` only supports 2D textures.
+		glGenerateMipmap(texture->tex_id);
+		return;
+	}
 	Rect2i region;
 	region.size = Vector2i(texture->width, texture->height);
 	glDisable(GL_BLEND);

@@ -3282,17 +3282,17 @@ void TextureStorage::texture_drawable_2d_initialize(RID p_texture_drawable, int 
 	TextureFromRDFormat imfmt;
 	_texture_format_from_rd(p_texture_format, imfmt);
 	ERR_FAIL_COND(imfmt.image_format == Image::FORMAT_MAX);
-	uint32_t mipmaps = Image::get_image_required_mipmaps(p_width, p_height, imfmt.image_format);
-	RD::TextureFormat rd_tex_format;
-	rd_tex_format.width = p_width;
-	rd_tex_format.height = p_height;
-	rd_tex_format.mipmaps = mipmaps;
-	rd_tex_format.texture_type = RD::TEXTURE_TYPE_2D;
-	rd_tex_format.usage_bits = RD::TEXTURE_USAGE_SAMPLING_BIT | RD::TEXTURE_USAGE_COLOR_ATTACHMENT_BIT | RD::TEXTURE_USAGE_CAN_UPDATE_BIT | RD::TEXTURE_USAGE_CAN_COPY_FROM_BIT | RD::TEXTURE_USAGE_CAN_COPY_TO_BIT;
+	uint32_t mipmaps = p_use_mipmaps ? (Image::get_image_required_mipmaps(p_width, p_height, imfmt.image_format) + 1) : 1;
+	RD::TextureFormat rd_format;
+	rd_format.width = p_width;
+	rd_format.height = p_height;
+	rd_format.mipmaps = mipmaps;
+	rd_format.usage_bits = RD::TEXTURE_USAGE_SAMPLING_BIT | RD::TEXTURE_USAGE_COLOR_ATTACHMENT_BIT | RD::TEXTURE_USAGE_CAN_UPDATE_BIT | RD::TEXTURE_USAGE_CAN_COPY_FROM_BIT | RD::TEXTURE_USAGE_CAN_COPY_TO_BIT;
 	if (p_use_mipmaps && !CopyEffects::get_singleton()->get_prefer_raster_effects()) {
-		rd_tex_format.usage_bits |= RD::TEXTURE_USAGE_STORAGE_BIT;
+		rd_format.usage_bits |= RD::TEXTURE_USAGE_STORAGE_BIT;
 	}
-	rd_tex_format.format = imfmt.rd_format;
+	rd_format.format = imfmt.rd_format;
+	rd_format.texture_type = RD::TEXTURE_TYPE_2D;
 
 	Texture texture;
 	texture.type = TextureStorage::TYPE_2D;
@@ -3303,7 +3303,7 @@ void TextureStorage::texture_drawable_2d_initialize(RID p_texture_drawable, int 
 	texture.depth = 1;
 	texture.format = imfmt.image_format;
 	texture.validated_format = imfmt.image_format;
-	texture.rd_type = rd_tex_format.texture_type;
+	texture.rd_type = rd_format.texture_type;
 	texture.rd_format = imfmt.rd_format;
 	texture.rd_format_srgb = imfmt.rd_format_srgb;
 	texture.width_2d = texture.width;
@@ -3313,21 +3313,21 @@ void TextureStorage::texture_drawable_2d_initialize(RID p_texture_drawable, int 
 	// Tell `drawable_texture_draw_mesh` whether to use srgb view.
 	texture.texture_drawable_use_srgb = p_texture_format == imfmt.rd_format_srgb;
 	if (texture.rd_format_srgb != RD::DATA_FORMAT_MAX) {
-		rd_tex_format.shareable_formats.push_back(texture.rd_format);
-		rd_tex_format.shareable_formats.push_back(texture.rd_format_srgb);
+		rd_format.shareable_formats.push_back(texture.rd_format);
+		rd_format.shareable_formats.push_back(texture.rd_format_srgb);
 	}
 
 	RD::TextureView rd_view;
-	rd_view.format_override = (imfmt.rd_format == rd_tex_format.format) ? RD::DATA_FORMAT_MAX : imfmt.rd_format;
+	rd_view.format_override = (imfmt.rd_format == rd_format.format) ? RD::DATA_FORMAT_MAX : imfmt.rd_format;
 	rd_view.swizzle_r = imfmt.swizzle_r;
 	rd_view.swizzle_g = imfmt.swizzle_g;
 	rd_view.swizzle_b = imfmt.swizzle_b;
 	rd_view.swizzle_a = imfmt.swizzle_a;
 	texture.rd_view = rd_view;
-	ERR_FAIL_COND(!RD::get_singleton()->texture_is_format_supported_for_usage(imfmt.rd_format, rd_tex_format.usage_bits));
-	texture.rd_texture = RD::get_singleton()->texture_create(rd_tex_format, rd_view);
+	ERR_FAIL_COND(!RD::get_singleton()->texture_is_format_supported_for_usage(imfmt.rd_format, rd_format.usage_bits));
+	texture.rd_texture = RD::get_singleton()->texture_create(rd_format, rd_view);
 
-	rd_view.format_override = (imfmt.rd_format_srgb == rd_tex_format.format) ? RD::DATA_FORMAT_MAX : imfmt.rd_format_srgb;
+	rd_view.format_override = (imfmt.rd_format_srgb == rd_format.format) ? RD::DATA_FORMAT_MAX : imfmt.rd_format_srgb;
 	if (texture.rd_format_srgb != RD::DATA_FORMAT_MAX && RD::get_singleton()->texture_is_format_supported_for_usage(imfmt.rd_format_srgb, RD::TEXTURE_USAGE_SAMPLING_BIT)) {
 		texture.rd_texture_srgb = RD::get_singleton()->texture_create_shared(rd_view, texture.rd_texture);
 	}
@@ -3344,51 +3344,66 @@ void TextureStorage::texture_drawable_2d_layered_initialize(RID p_texture_drawab
 	_texture_format_from_rd(p_texture_format, imfmt);
 	ERR_FAIL_COND(imfmt.image_format == Image::FORMAT_MAX);
 	uint32_t mipmaps = Image::get_image_required_mipmaps(p_width, p_height, imfmt.image_format);
-	RD::TextureFormat rd_tex_format;
-	rd_tex_format.width = p_width;
-	rd_tex_format.height = p_height;
-	rd_tex_format.mipmaps = mipmaps;
-	rd_tex_format.texture_type = RD::TEXTURE_TYPE_2D;
-	rd_tex_format.usage_bits = RD::TEXTURE_USAGE_SAMPLING_BIT | RD::TEXTURE_USAGE_COLOR_ATTACHMENT_BIT | RD::TEXTURE_USAGE_CAN_UPDATE_BIT | RD::TEXTURE_USAGE_CAN_COPY_FROM_BIT | RD::TEXTURE_USAGE_CAN_COPY_TO_BIT;
+	RD::TextureFormat rd_format;
+	rd_format.width = p_width;
+	rd_format.height = p_height;
+	rd_format.mipmaps = mipmaps;
+	rd_format.usage_bits = RD::TEXTURE_USAGE_SAMPLING_BIT | RD::TEXTURE_USAGE_COLOR_ATTACHMENT_BIT | RD::TEXTURE_USAGE_CAN_UPDATE_BIT | RD::TEXTURE_USAGE_CAN_COPY_FROM_BIT | RD::TEXTURE_USAGE_CAN_COPY_TO_BIT;
 	if (p_use_mipmaps && !CopyEffects::get_singleton()->get_prefer_raster_effects()) {
-		rd_tex_format.usage_bits |= RD::TEXTURE_USAGE_STORAGE_BIT;
+		rd_format.usage_bits |= RD::TEXTURE_USAGE_STORAGE_BIT;
 	}
-	rd_tex_format.format = imfmt.rd_format;
+	rd_format.format = imfmt.rd_format;
 
 	Texture texture;
-	texture.type = TextureStorage::TYPE_2D;
+	texture.type = TextureStorage::TYPE_LAYERED;
 	texture.width = p_width;
 	texture.height = p_height;
 	texture.layers = p_layers;
 	texture.mipmaps = mipmaps;
 	texture.depth = 1;
+	switch (p_layered_type) {
+		case RS::TEXTURE_LAYERED_2D_ARRAY: {
+			texture.rd_type = RD::TEXTURE_TYPE_2D_ARRAY;
+		} break;
+		case RS::TEXTURE_LAYERED_CUBEMAP: {
+			texture.rd_type = RD::TEXTURE_TYPE_CUBE;
+		} break;
+		case RS::TEXTURE_LAYERED_CUBEMAP_ARRAY: {
+			texture.rd_type = RD::TEXTURE_TYPE_CUBE_ARRAY;
+		} break;
+		default:
+			ERR_FAIL(); // Shouldn't happen, silence warnings.
+	}
+	rd_format.texture_type = texture.rd_type;
+	rd_format.array_layers = texture.layers;
+
 	texture.format = imfmt.image_format;
 	texture.validated_format = imfmt.image_format;
-	texture.rd_type = rd_tex_format.texture_type;
 	texture.rd_format = imfmt.rd_format;
 	texture.rd_format_srgb = imfmt.rd_format_srgb;
 	texture.width_2d = texture.width;
 	texture.height_2d = texture.height;
 	texture.is_render_target = false;
 	texture.is_proxy = false;
+
 	// Tell `drawable_texture_draw_mesh` whether to use srgb view.
 	texture.texture_drawable_use_srgb = p_texture_format == imfmt.rd_format_srgb;
 	if (texture.rd_format_srgb != RD::DATA_FORMAT_MAX) {
-		rd_tex_format.shareable_formats.push_back(texture.rd_format);
-		rd_tex_format.shareable_formats.push_back(texture.rd_format_srgb);
+		rd_format.shareable_formats.push_back(texture.rd_format);
+		rd_format.shareable_formats.push_back(texture.rd_format_srgb);
 	}
 
 	RD::TextureView rd_view;
-	rd_view.format_override = (imfmt.rd_format == rd_tex_format.format) ? RD::DATA_FORMAT_MAX : imfmt.rd_format;
+	rd_view.format_override = (imfmt.rd_format == rd_format.format) ? RD::DATA_FORMAT_MAX : imfmt.rd_format;
 	rd_view.swizzle_r = imfmt.swizzle_r;
 	rd_view.swizzle_g = imfmt.swizzle_g;
 	rd_view.swizzle_b = imfmt.swizzle_b;
 	rd_view.swizzle_a = imfmt.swizzle_a;
 	texture.rd_view = rd_view;
-	ERR_FAIL_COND(!RD::get_singleton()->texture_is_format_supported_for_usage(imfmt.rd_format, rd_tex_format.usage_bits));
-	texture.rd_texture = RD::get_singleton()->texture_create(rd_tex_format, rd_view);
+	ERR_FAIL_COND(!RD::get_singleton()->texture_is_format_supported_for_usage(imfmt.rd_format, rd_format.usage_bits));
+	texture.rd_texture = RD::get_singleton()->texture_create(rd_format, rd_view);
 
-	rd_view.format_override = (imfmt.rd_format_srgb == rd_tex_format.format) ? RD::DATA_FORMAT_MAX : imfmt.rd_format_srgb;
+	rd_view.format_override = (imfmt.rd_format_srgb == rd_format.format) ? RD::DATA_FORMAT_MAX : imfmt.rd_format_srgb;
 	if (texture.rd_format_srgb != RD::DATA_FORMAT_MAX && RD::get_singleton()->texture_is_format_supported_for_usage(imfmt.rd_format_srgb, RD::TEXTURE_USAGE_SAMPLING_BIT)) {
 		texture.rd_texture_srgb = RD::get_singleton()->texture_create_shared(rd_view, texture.rd_texture);
 	}

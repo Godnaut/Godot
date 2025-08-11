@@ -153,6 +153,7 @@ void DrawableTextureLayered::setup(Size2i p_size, int p_layers, LayeredType p_la
 
 	image_format = RS::get_singleton()->texture_get_format(texture);
 	mipmaps = p_use_mipmaps ? Image::get_image_required_mipmaps(size.width, p_size.height, image_format) : 1;
+	emit_changed();
 }
 
 void DrawableTextureLayered::draw_mesh(const Ref<Material> &p_material, const Ref<Mesh> &p_mesh, uint32_t p_surface_index, RS::TextureDrawableBlendMode p_blend_mode, const Color &p_clear_color, int p_layer) {
